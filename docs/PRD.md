@@ -24,7 +24,7 @@ Fictional shoppers. The real readers are people hiring for AI and product engine
 
 The browser loads pages from Next.js and calls `/api/...` on the same address. Next.js forwards those calls to Express, which alone talks to MongoDB and the AI. Request and response shapes are Zod schemas in `shared/`, used by both sides.
 
-In production, Next.js and Express are deployed separately and MongoDB is hosted. F14 settles the hosts.
+In production, Next.js and Express are deployed separately and MongoDB is hosted. F15 settles the hosts.
 
 ## Not included
 

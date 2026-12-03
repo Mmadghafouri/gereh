@@ -1,6 +1,6 @@
-# F15 Three.js upgrade (optional)
+# F16 Three.js upgrade (optional)
 
-**Depends on:** F14
+**Depends on:** F15
 
 ## Goal
 

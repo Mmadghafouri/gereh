@@ -15,7 +15,7 @@ The "Craft", "Towns", "Care" and "Visit" sections of `docs/parity.md`, and the m
 - `/craft`: the loom canvas driven by the shadcn slider (styled like the demo's), the row count, the two knot drawings as inline SVG, the four dye panels, the six steps, the band.
 - `/towns`: the map as an SVG React component placed by latitude and longitude, the distance note, the four town sections with their crops, the band.
 - `/care`: the tips, the band, the shadcn table that stacks on phones, the note.
-- `/visit`: the demo's form as it is (fields, live message, copy button with its fallback), built with React Hook Form and shadcn fields. The carpet select uses ids as its values (the demo used "the Toranj"), but the composed message reads exactly as the demo's. F11 turns it into real sending.
+- `/visit`: the demo's form as it is (fields, live message, copy button with its fallback), built with React Hook Form and shadcn fields. The carpet select uses ids as its values (the demo used "the Toranj"), but the composed message reads exactly as the demo's. F12 turns it into real sending.
 
 ## Done when
 

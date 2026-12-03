@@ -15,7 +15,7 @@ const blank: VisitAnswers = { name: '', carpet: '', when: '', room: '', note: ''
 
 /**
  * The demo's visit form. Each change to a field writes the message afresh, and the visitor can
- * also edit the message itself before copying it. Nothing is sent: F11 adds that.
+ * also edit the message itself before copying it. Nothing is sent: F12 adds that.
  */
 export function VisitForm() {
   const { register, handleSubmit, subscribe, setValue, getValues, setFocus } = useForm<VisitForm>({

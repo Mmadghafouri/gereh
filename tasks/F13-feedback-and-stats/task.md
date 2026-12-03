@@ -1,6 +1,6 @@
-# F12 Feedback and stats
+# F13 Feedback and stats
 
-**Depends on:** F10, F11
+**Depends on:** F11, F12
 
 ## Goal
 
