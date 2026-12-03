@@ -1,7 +1,7 @@
 'use client';
 
 import { carpetById, type CarpetId, type DyeId } from '@gereh/shared';
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { enqueueDraw, knotRug, knottedSize, paletteFor } from '@/lib/loom';
 
 interface CarpetCanvasProps {
@@ -13,6 +13,8 @@ interface CarpetCanvasProps {
   pixelsPerKnot: number;
   label: string;
   className?: string;
+  /** Called with the canvas each time a drawing is finished. */
+  onDrawn?: (canvas: HTMLCanvasElement) => void;
 }
 
 /**
@@ -26,15 +28,21 @@ export function CarpetCanvas({
   pixelsPerKnot,
   label,
   className,
+  onDrawn,
 }: CarpetCanvasProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   const carpet = carpetById(carpetId);
   const { width, height } = knottedSize(carpet, knotsAcross, pixelsPerKnot);
 
+  const drawn = useEffectEvent((canvas: HTMLCanvasElement) => onDrawn?.(canvas));
+
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    return enqueueDraw(() => knotRug(canvas, carpet, paletteFor(dye), knotsAcross, pixelsPerKnot));
+    return enqueueDraw(() => {
+      knotRug(canvas, carpet, paletteFor(dye), knotsAcross, pixelsPerKnot);
+      drawn(canvas);
+    });
   }, [carpet, dye, knotsAcross, pixelsPerKnot]);
 
   return (
