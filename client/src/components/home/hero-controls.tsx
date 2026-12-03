@@ -6,13 +6,15 @@ import { useCarpetChoice } from './carpet-choice';
 
 /** The hero's swatch row and view buttons, both reading and writing the carpet choice. */
 export function HeroControls() {
-  const { dye, setDye, view, setView } = useCarpetChoice();
+  const { dye, setDye, view, setView, webgl } = useCarpetChoice();
   return (
     <>
       <Swatches value={dye} onChange={setDye} />
       <div
         role="group"
         aria-label={homePage.viewsLabel}
+        // Without WebGL there is nothing to look around.
+        hidden={!webgl}
         className="flex flex-wrap gap-x-[1.6rem] gap-y-1 max-md:gap-x-[.7rem] max-md:text-[1rem]"
       >
         {viewIds.map((id) => (

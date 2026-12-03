@@ -1,0 +1,73 @@
+// The room, moved from the demo's makeRoom in legacy/site/index.html: a room in a Persian house
+// where the chosen carpet unrolls across the floor.
+import * as T from 'three';
+import type { Aim } from '../camera';
+import { floorCarpet } from '../carpet';
+import { renderer, sunLight } from '../kit';
+import { stage, type SceneControls, type SceneStart } from '../stage';
+import { columns } from './columns';
+import { roomContext } from './context';
+import { furnishings } from './furnishings';
+import { roomFloor, walls } from './walls';
+
+/** Builds the room on the canvas. Throws when WebGL is unavailable. */
+export function createRoom(cv: HTMLCanvasElement, start: SceneStart): SceneControls {
+  const r = renderer(cv);
+  const sc = new T.Scene();
+  const cam = new T.PerspectiveCamera(36, 1, 0.1, 120);
+  sc.background = new T.Color(0xe7e3de);
+  sc.add(new T.HemisphereLight(0xfff8ec, 0xa88d70, 0.6));
+  const sun = sunLight(0xffe9c4, 0.5, [-1.4, 11, -7], [0, 0, 0.5], 6, 30, 0.03);
+  sc.add(sun, sun.target);
+  const fill = new T.DirectionalLight(0xfff4e4, 0.2);
+  fill.position.set(3, 6, 12);
+  sc.add(fill);
+
+  // Built in the demo's order.
+  const room = roomContext(sc);
+  roomFloor(room);
+  walls(room);
+  columns(room);
+  furnishings(room);
+  const carpet = floorCarpet(sc, room.add, r, {
+    scale: 2.2,
+    centreZ: -0.35,
+    start: 0.5,
+    thickness: 0.05,
+    core: 0.09,
+  });
+
+  return stage({
+    canvas: cv,
+    renderer: r,
+    scene: sc,
+    camera: cam,
+    carpet,
+    start,
+    framing: { wideFov: 36, shiftRight: 0.18, shiftDown: 0.19 },
+    sway: 0.05,
+    aim(view, wide): Aim {
+      const f = Math.tan((cam.fov * Math.PI) / 360);
+      const { length: L, width: WD, z0: Z0 } = carpet;
+      if (view === 'carpet')
+        return {
+          D:
+            Math.max(
+              ((L / 2) * 1.13) / f,
+              ((WD / 2) * 1.2) / (f * cam.aspect * (wide ? 0.56 : 1)),
+            ) * (wide ? 1 : 1.22),
+          el: 1.5,
+          x: 0,
+          y: 0,
+          z: Z0 + L / 2,
+        };
+      if (view === 'weave') return { D: 3.1, el: 0.95, x: 0, y: 0, z: Z0 + L / 2 + 0.15 };
+      return { D: wide ? 13.4 : 14.6, el: wide ? 0.37 : 0.4, x: 0, y: wide ? 0.95 : 0.8, z: -0.9 };
+    },
+    beforeRender(el) {
+      // Looking down, the ceiling and then the columns would block the view.
+      room.up.visible = el < 0.6;
+      room.posts.visible = el < 0.75;
+    },
+  });
+}
