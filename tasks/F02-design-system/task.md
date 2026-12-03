@@ -27,10 +27,10 @@ The demo's look, as Tailwind and shadcn/ui, plus the header and footer every inn
 
 ## Done when
 
-- [ ] Each empty inner page shows a header and footer that match `legacy/site/care.html` side by side at 375px, 800px and 1280px.
-- [ ] The current page is marked in the header, and the nav shrinks at 800px and 560px as the demo's does.
-- [ ] On `/dev/ui`, the swatches change a `DyeBand`'s color with the 0.8s fade, and match the demo's swatches.
-- [ ] Focus rings show on every link and button by keyboard.
-- [ ] With reduced motion on, nothing transitions.
-- [ ] No hydration or console warnings.
-- [ ] The parity items for "Every page", "Dyes" and the header and footer are ticked, except those that need finished pages (page titles of carpet pages, no sideways scrolling on every page): the page tasks tick those.
+- [x] Each empty inner page shows a header and footer that match `legacy/site/care.html` side by side at 375px, 800px and 1280px.
+- [x] The current page is marked in the header, and the nav shrinks at 800px and 560px as the demo's does.
+- [x] On `/dev/ui`, the swatches change a `DyeBand`'s color with the 0.8s fade, and match the demo's swatches.
+- [x] Focus rings show on every link and button by keyboard.
+- [x] With reduced motion on, nothing transitions.
+- [x] No hydration or console warnings.
+- [x] The parity items for "Every page", "Dyes" and the header and footer are ticked, except those that need finished pages (page titles of carpet pages, no sideways scrolling on every page): the page tasks tick those.

@@ -8,17 +8,17 @@ Copy text exactly from `legacy/build.mjs` and `legacy/home-original.html`, inclu
 
 ## Every page
 
-- [ ] Colors: stone `#e7e3de` background, ink `#141a3c` text, soft `#4b4f68`, line `#c6c0b9`, warp `#d8cdbc` for loom and map backgrounds.
-- [ ] Marcellus for headings and brand, weight 400. Figtree 400/500/700 for body. Base size 1.125rem, line height 1.55.
-- [ ] Type scale: s2 1.3rem, s3 `clamp(1.9rem, 1.3rem + 2.2vw, 3rem)`, s4 `clamp(2.7rem, 1.5rem + 4vw, 5rem)`. Headings have balanced wrapping.
-- [ ] Content width 1200px, side padding 24px (more where the device has safe-area insets).
-- [ ] Links in navs grow a 1px underline on hover. The `link` style always shows it.
-- [ ] Focus ring: 2px solid current color, 4px offset.
-- [ ] Square corners on buttons, fields and panels. Only the dye chips, the slider thumb and the magnifier are round. Buttons are at least 48px tall, swatches 44px.
-- [ ] Smooth scrolling to anchors.
-- [ ] Reduced motion: no smooth scroll, no transitions.
+- [x] Colors: stone `#e7e3de` background, ink `#141a3c` text, soft `#4b4f68`, line `#c6c0b9`, warp `#d8cdbc` for loom and map backgrounds.
+- [x] Marcellus for headings and brand, weight 400. Figtree 400/500/700 for body. Base size 1.125rem, line height 1.55.
+- [x] Type scale: s2 1.3rem, s3 `clamp(1.9rem, 1.3rem + 2.2vw, 3rem)`, s4 `clamp(2.7rem, 1.5rem + 4vw, 5rem)`. Headings have balanced wrapping.
+- [x] Content width 1200px, side padding 24px (more where the device has safe-area insets).
+- [x] Links in navs grow a 1px underline on hover. The `link` style always shows it.
+- [x] Focus ring: 2px solid current color, 4px offset.
+- [x] Square corners on buttons, fields and panels. Only the dye chips, the slider thumb and the magnifier are round. (F02 checked all but the magnifier, which F04 builds.) Buttons are at least 48px tall, swatches 44px.
+- [x] Smooth scrolling to anchors.
+- [x] Reduced motion: no smooth scroll, no transitions.
 - [ ] No sideways scrolling at any width.
-- [ ] Page titles: `Gereh Carpets` for home, `Gereh Collection`, `Gereh Craft`, `Gereh Towns`, `Gereh Care`, `Gereh Visit`, and `Gereh {name}` for a carpet.
+- [ ] Page titles: `Gereh Carpets` for home, `Gereh Collection`, `Gereh Craft`, `Gereh Towns`, `Gereh Care`, `Gereh Visit`, and `Gereh {name}` for a carpet. (F02 set home and the five inner pages; F04 ticks this with the carpet pages.)
 
 ## Dyes
 
@@ -29,9 +29,9 @@ Copy text exactly from `legacy/build.mjs` and `legacy/home-original.html`, inclu
 | turquoise | turquoise | `#2a7274` | `#f7ecd6` |
 | weld | weld gold | `#c8933b` | `#1b1420` |
 
-- [ ] The swatch row: round 24px chips in 44px buttons with `aria-pressed`, each labeled with its name. The chosen one gets a stone ring inside an ink ring.
-- [ ] "Dyed in {name}" above the row changes with the choice.
-- [ ] Choosing a dye changes `--dye` and `--on-dye`. Colored bands fade to the new color over 0.8s.
+- [x] The swatch row: round 24px chips in 44px buttons with `aria-pressed`, each labeled with its name. The chosen one gets a stone ring inside an ink ring.
+- [x] "Dyed in {name}" above the row changes with the choice.
+- [x] Choosing a dye changes `--dye` and `--on-dye`. Colored bands fade to the new color over 0.8s.
 
 ## Carpet drawing
 
@@ -42,9 +42,9 @@ Copy text exactly from `legacy/build.mjs` and `legacy/home-original.html`, inclu
 
 ## Inner page header and footer
 
-- [ ] Header: brand "Gereh" linking home, then Collection, Craft, Towns, Care, Visit. The current page's link is underlined and marked current. Carpet pages mark Collection. Deliberate change: the demo used `aria-current="page"` there too; the rebuild uses `aria-current="true"` for Collection on carpet pages, so screen readers don't say the visitor is on Collection.
-- [ ] Below 800px the nav gaps shrink to 1.3rem, and below 560px to 1rem with smaller text.
-- [ ] Footer: brand, "Viewings by appointment" and the email on two lines, a two-column list (Home plus the five pages), and "Design demo. The carpets and their details are examples."
+- [x] Header: brand "Gereh" linking home, then Collection, Craft, Towns, Care, Visit. The current page's link is underlined and marked current. Carpet pages mark Collection. Deliberate change: the demo used `aria-current="page"` there too; the rebuild uses `aria-current="true"` for Collection on carpet pages, so screen readers don't say the visitor is on Collection.
+- [x] Below 800px the nav gaps shrink to 1.3rem, and below 560px to 1rem with smaller text.
+- [x] Footer: brand, "Viewings by appointment" and the email on two lines, a two-column list (Home plus the five pages), and "Design demo. The carpets and their details are examples."
 
 ## Home
 

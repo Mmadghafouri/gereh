@@ -9,6 +9,7 @@ next-env.d.ts
 dist/
 coverage/
 playwright-report/
+.playwright-mcp/
 test-results/
 legacy/home-edits.json
 archive/
