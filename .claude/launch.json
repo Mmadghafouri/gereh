@@ -1,6 +1,23 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "legacy", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "8770", "--directory", "legacy/site"], "port": 8770 }
+    {
+      "name": "legacy",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8770", "--directory", "legacy/site"],
+      "port": 8770
+    },
+    {
+      "name": "client",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "@gereh/client"],
+      "port": 3000
+    },
+    {
+      "name": "server",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "-w", "@gereh/server"],
+      "port": 4000
+    }
   ]
 }
