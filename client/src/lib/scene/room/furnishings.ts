@@ -6,7 +6,7 @@ import { box, lathe, mat, tex } from '../kit';
 import { railCarpet } from '../rail-carpet';
 import type { RoomContext } from './context';
 
-export function furnishings({ add, m, up }: RoomContext) {
+export function furnishings({ sc, add, m, up, lamps }: RoomContext) {
   const brass = mat(0xb88a3e, { metalness: 0.7, roughness: 0.35 });
   const glow = new T.MeshStandardMaterial({
     color: 0xffd08a,
@@ -128,7 +128,9 @@ export function furnishings({ add, m, up }: RoomContext) {
     );
     const pl = new T.PointLight(0xffb15e, 0.55, 9, 2);
     pl.position.set(x, y + 0.2, z);
-    up.add(pl);
+    // In the scene rather than in `up`, which sits at the origin: see RoomContext.lamps.
+    sc.add(pl);
+    lamps.push(pl);
   }
 
   // Tea: a brass samovar on a tray with estekan glasses; pomegranates in a copper bowl.

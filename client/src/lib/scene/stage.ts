@@ -55,6 +55,9 @@ export function stage(o: StageOptions): SceneControls {
 
   carpet.paint(carpetId, dye, small);
   carpet.unroll(ease(prog));
+  // Compile every shader now, those for objects out of view included: compiling holds the
+  // graphics card, and a view that first shows an object would otherwise stop to compile it.
+  r.compile(sc, cam);
 
   const look = lookAround(cv, () => loop.kick());
   const loop = startLoop(

@@ -29,6 +29,7 @@ export function createRoom(cv: HTMLCanvasElement, start: SceneStart): SceneContr
   walls(room);
   columns(room);
   furnishings(room);
+  const lit = room.lamps.map((lamp) => lamp.intensity);
   const carpet = floorCarpet(sc, room.add, r, {
     scale: 2.2,
     centreZ: -0.35,
@@ -68,6 +69,7 @@ export function createRoom(cv: HTMLCanvasElement, start: SceneStart): SceneContr
       // Looking down, the ceiling and then the columns would block the view.
       room.up.visible = el < 0.6;
       room.posts.visible = el < 0.75;
+      room.lamps.forEach((lamp, i) => (lamp.intensity = room.up.visible ? lit[i]! : 0));
     },
   });
 }
