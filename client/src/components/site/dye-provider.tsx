@@ -1,12 +1,17 @@
 'use client';
 
 import { defaultDyeId, type DyeId } from '@gereh/shared';
-import { createContext, use, useMemo, useState, type ReactNode } from 'react';
+import { createContext, use, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { dyeStyle } from '@/lib/dye';
+import { cn } from '@/lib/utils';
 
 interface DyeState {
   dye: DyeId;
-  setDye: (dye: DyeId) => void;
+  /**
+   * Changes the page's dye. `instant` skips the fades, for a dye the visitor didn't choose here,
+   * such as one read from the address once the page has loaded.
+   */
+  setDye: (dye: DyeId, options?: { instant?: boolean }) => void;
 }
 
 const DyeContext = createContext<DyeState | null>(null);
@@ -23,11 +28,35 @@ export function DyeProvider({
   initialDye?: DyeId;
   children: ReactNode;
 }) {
-  const [dye, setDye] = useState(initialDye);
-  const value = useMemo(() => ({ dye, setDye }), [dye]);
+  const [state, setState] = useState({ dye: initialDye, instant: false });
+
+  // An instant change turns transitions off for the frame that paints it, then back on.
+  useEffect(() => {
+    if (!state.instant) return;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setState((s) => ({ ...s, instant: false })));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [state.instant]);
+
+  const value = useMemo<DyeState>(
+    () => ({
+      dye: state.dye,
+      setDye: (dye, options) =>
+        setState((s) => (s.dye === dye ? s : { dye, instant: options?.instant ?? false })),
+    }),
+    [state.dye],
+  );
+
   return (
     <DyeContext value={value}>
-      <div className="contents" style={dyeStyle(dye)}>
+      <div
+        className={cn(
+          'contents',
+          state.instant && '**:transition-none! **:before:transition-none!',
+        )}
+        style={dyeStyle(state.dye)}
+      >
         {children}
       </div>
     </DyeContext>

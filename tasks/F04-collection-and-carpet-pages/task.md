@@ -21,11 +21,11 @@ The URLs change on purpose: `toranj.html#indigo` becomes `/carpets/toranj?dye=in
 
 ## Done when
 
-- [ ] Each page matches its legacy page side by side at 375px and 1280px, in all four dyes.
-- [ ] The magnifier works with a mouse and with a tap, and hides when the pointer leaves.
-- [ ] Opening `/carpets/mahi?dye=weld` shows weld, and `?dye=nothing` shows the default dye.
-- [ ] Changing dye replaces the address, so Back then returns to the page before the carpet page.
-- [ ] `next build` lists the carpet pages as static.
-- [ ] The knot counts equal the demo's for all four carpets.
-- [ ] `/carpets/nothing` shows the 404 page.
-- [ ] The parity items for these pages are ticked.
+- [x] Each page matches its legacy page side by side at 375px and 1280px, in all four dyes.
+- [x] The magnifier works with a mouse and with a tap, and hides when the pointer leaves.
+- [x] Opening `/carpets/mahi?dye=weld` shows weld, and `?dye=nothing` shows the default dye.
+- [x] Changing dye replaces the address, so Back then returns to the page before the carpet page.
+- [x] `next build` lists the carpet pages as static.
+- [x] The knot counts equal the demo's for all four carpets.
+- [x] `/carpets/nothing` shows the 404 page.
+- [x] The parity items for these pages are ticked.

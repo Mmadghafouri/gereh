@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   carpetById,
+  carpetNeighbours,
   carpetIds,
   carpets,
   careTips,
@@ -36,6 +37,17 @@ describe('catalog', () => {
     );
     for (const text of [carpet.lede, carpet.field, carpet.centre])
       expect(build).toContain(`'${text}'`);
+  });
+
+  it('loops through the carpets as the demo links them', () => {
+    // build.mjs: a=keys[(i+3)%4], b=keys[(i+1)%4]
+    const names = (id: (typeof carpetIds)[number]) => {
+      const { previous, next } = carpetNeighbours(id);
+      return [previous.id, next.id];
+    };
+    expect(names('toranj')).toEqual(['boteh', 'mahi']);
+    expect(names('mahi')).toEqual(['toranj', 'heriz']);
+    expect(names('boteh')).toEqual(['heriz', 'toranj']);
   });
 
   it('formats sizes as length × width', () => {

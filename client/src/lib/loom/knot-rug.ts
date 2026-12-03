@@ -45,12 +45,34 @@ const WOOLS = [
 
 export type CarpetShape = Pick<Carpet, 'id' | 'widthM' | 'lengthM'>;
 
+/** The knots knotRug ties: knotsAcross rounded to even, and as many rows as keep the shape. */
+export function knotGrid(carpet: CarpetShape, knotsAcross: number) {
+  const across = 2 * Math.round(knotsAcross / 2);
+  const down = 2 * Math.round((across * carpet.lengthM) / carpet.widthM / 2);
+  return { across, down };
+}
+
 /** The canvas size knotRug gives a carpet, so a page can reserve the space before drawing. */
 export function knottedSize(carpet: CarpetShape, knotsAcross: number, pixelsPerKnot: number) {
-  const kx = 2 * Math.round(knotsAcross / 2);
-  const ky = 2 * Math.round((kx * carpet.lengthM) / carpet.widthM / 2);
-  const fringe = Math.round(kx * pixelsPerKnot * 0.028);
-  return { width: kx * pixelsPerKnot, height: ky * pixelsPerKnot + 2 * fringe };
+  const { across, down } = knotGrid(carpet, knotsAcross);
+  const fringe = Math.round(across * pixelsPerKnot * 0.028);
+  return { width: across * pixelsPerKnot, height: down * pixelsPerKnot + 2 * fringe };
+}
+
+/**
+ * How the carpet page draws a carpet: at full detail, one pixel per knot, except the coarse
+ * Setareh, which gets two so its knots show. The demo: q.k<400?2:1.
+ */
+export function fullDetail(carpet: Pick<Carpet, 'knotsAcross'>) {
+  return { knotsAcross: carpet.knotsAcross, pixelsPerKnot: carpet.knotsAcross < 400 ? 2 : 1 };
+}
+
+/**
+ * How the collection draws a carpet: 340 knots across, or 260 for one with under 400 knots at
+ * full detail. The demo: q.k<400?260:340.
+ */
+export function collectionDetail(carpet: Pick<Carpet, 'knotsAcross'>) {
+  return { knotsAcross: carpet.knotsAcross < 400 ? 260 : 340, pixelsPerKnot: 1 };
 }
 
 /**

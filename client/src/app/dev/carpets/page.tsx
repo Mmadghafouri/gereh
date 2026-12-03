@@ -22,7 +22,7 @@ export default function DevCarpetsPage() {
                 knotsAcross={carpet.knotsAcross < 400 ? 260 : 340}
                 pixelsPerKnot={1}
                 label={`${carpet.name} in ${dye.name}`}
-                className="w-full drop-shadow-[0_12px_14px_rgba(20,20,40,.26)]"
+                className="carpet-shadow w-full"
               />
             ))}
           </div>
