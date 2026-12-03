@@ -94,6 +94,38 @@ test('choosing a dye replaces the address, so Back leaves the carpet page', asyn
   await expect(page).toHaveURL(/\/collection$/);
 });
 
+test('the layout holds still while the dye changes, from the address or a swatch', async ({
+  page,
+}) => {
+  // Record where the heading is on every frame, from the first one: a dye applied from the
+  // address skips the fades for a frame or two, and nothing may move while it does.
+  await page.addInitScript(() => {
+    const seen = new Set<number>();
+    (window as unknown as { headingX: Set<number> }).headingX = seen;
+    const frame = () => {
+      const h1 = document.querySelector('h1');
+      if (h1) seen.add(Math.round(h1.getBoundingClientRect().x));
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  });
+  const headingX = () =>
+    page.evaluate(() => [...(window as unknown as { headingX: Set<number> }).headingX]);
+
+  await page.goto('/carpets/toranj?dye=indigo');
+  await expect(page.getByRole('button', { name: 'indigo', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  for (const dye of ['turquoise', 'weld gold', 'madder']) {
+    await page.getByRole('button', { name: dye, exact: true }).click();
+    // A choice fades: transitions are not left switched off.
+    await expect(page.locator('div.contents').first()).not.toHaveClass(/no-transitions/);
+  }
+  await expect(page).toHaveURL(/dye=madder/);
+  expect(await headingX()).toHaveLength(1);
+});
+
 test('the magnifier follows the mouse and hides when it leaves', async ({ page }) => {
   await page.goto('/carpets/mahi');
   await drawn(page);

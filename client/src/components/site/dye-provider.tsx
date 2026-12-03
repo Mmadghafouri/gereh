@@ -1,7 +1,15 @@
 'use client';
 
 import { defaultDyeId, type DyeId } from '@gereh/shared';
-import { createContext, use, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  use,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { dyeStyle } from '@/lib/dye';
 import { cn } from '@/lib/utils';
 
@@ -28,7 +36,8 @@ export function DyeProvider({
   initialDye?: DyeId;
   children: ReactNode;
 }) {
-  const [state, setState] = useState({ dye: initialDye, instant: false });
+  // `change` counts dye changes, so each instant change gets its own reset below.
+  const [state, setState] = useState({ dye: initialDye, instant: false, change: 0 });
 
   // An instant change turns transitions off for the frame that paints it, then back on.
   useEffect(() => {
@@ -37,24 +46,22 @@ export function DyeProvider({
       frame = requestAnimationFrame(() => setState((s) => ({ ...s, instant: false })));
     });
     return () => cancelAnimationFrame(frame);
-  }, [state.instant]);
+  }, [state.instant, state.change]);
 
-  const value = useMemo<DyeState>(
-    () => ({
-      dye: state.dye,
-      setDye: (dye, options) =>
-        setState((s) => (s.dye === dye ? s : { dye, instant: options?.instant ?? false })),
-    }),
-    [state.dye],
+  // Stable, so effects that list it (such as DyeFromAddress) run only when their own inputs change.
+  const setDye = useCallback<DyeState['setDye']>(
+    (dye, options) =>
+      setState((s) =>
+        s.dye === dye ? s : { dye, instant: options?.instant ?? false, change: s.change + 1 },
+      ),
+    [],
   );
+  const value = useMemo<DyeState>(() => ({ dye: state.dye, setDye }), [state.dye, setDye]);
 
   return (
     <DyeContext value={value}>
       <div
-        className={cn(
-          'contents',
-          state.instant && '**:transition-none! **:before:transition-none!',
-        )}
+        className={cn('contents', state.instant && 'no-transitions')}
         style={dyeStyle(state.dye)}
       >
         {children}
