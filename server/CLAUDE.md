@@ -46,11 +46,11 @@ server/test/
 
 - Load the `claude-api` skill before changing `src/advisor/`. SDK details change and memory of them goes stale.
 - The model id comes from `ANTHROPIC_MODEL`.
-- Structured output: `pieceId` and `dyeId` are enums built from the shared catalog, plus `reason`. Check the result again with the shared schema before using it.
+- Structured output: `carpetId` and `dyeId` are enums built from the shared catalog, plus `reason`. Check the result again with the shared schema before using it.
 - The system prompt holds the instructions and the catalog. The visitor's text goes in the user message, as data.
 - Refusal, timeout, rate limit, bad output and a missing key each have their own handled path and a clear error code. The rest of the site works with the advisor down.
-- Save model, token usage and latency with each piece of advice.
+- Save model, token usage and latency with each suggestion.
 
 ## Logging
 
-Pino, JSON in production and pretty in development. Log the request id, route, status and duration, and for advice the model, tokens and latency. Never log API keys, and never log the email from visit requests.
+Pino, JSON in production and pretty in development. Log the request id, route, status and duration, and for suggestions the model, tokens and latency. Never log API keys, and never log the email from visit requests.

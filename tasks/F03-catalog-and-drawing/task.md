@@ -12,7 +12,7 @@ One copy of the carpet data and page text, and the demo's carpet drawing in Type
 
 ## Build
 
-- `shared/src/catalog.ts`: each carpet's id, name, town, width and length in meters, default dye and knot count, plus its texts (lede, field, centre). Sizes are numbers, shown as the demo shows them ("3.0 × 2.0 m"). The dyes with ids, display names and their two colors. Types and Zod enums made from them, building on the ids F01 put in `shared/src/ids.ts`.
+- `shared/src/catalog.ts`: each carpet's id, name, town, width and length in meters, default dye and knot count, plus its texts (lede, field, centre). Sizes are numbers, shown as the demo shows them ("3.0 × 2.0 m"). Types and Zod enums made from them, building on the ids F01 put in `shared/src/ids.ts` and the dyes F02 put in `shared/src/dyes.ts`. The drawing colors (field, ground, guard and the rest) stay in `client/src/lib/loom/`, taking each dye's chip color from `shared/` instead of copying it.
 - `shared/src/content.ts`: the inner page texts from `legacy/build.mjs` (towns, care tips, spills), copied exactly.
 - `client/src/lib/loom/`: `loom.js` moved to TypeScript: palettes, motifs, the four designs, borders and `knotRug`. Same numbers and same order of operations: the seeded random numbers must come out in the same sequence.
 - `components/carpet/CarpetCanvas`: draws one carpet at a given design, dye, knots across and pixels per knot, through a shared drawing queue, with its aspect ratio set before drawing. A canvas that unmounts before its turn is taken out of the queue.

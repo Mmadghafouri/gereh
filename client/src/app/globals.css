@@ -1,26 +1,149 @@
+/* The demo's look (legacy/site/site.css) as Tailwind. Every design value lives here once. */
 @import 'tailwindcss';
+@import 'shadcn/tailwind.css';
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  /* Only the demo's two breakpoints: max-md is its max-width:800px, max-sm its 560px. */
+  --breakpoint-*: initial;
+  --breakpoint-sm: 561px;
+  --breakpoint-md: 801px;
+
+  /* Only the demo's colors, so no stray palette color creeps in. */
+  --color-*: initial;
+  --color-stone: #e7e3de;
+  --color-ink: #141a3c;
+  --color-soft: #4b4f68;
+  --color-line: #c6c0b9;
+  --color-warp: #d8cdbc;
+  --color-field: #f4f1ed;
+  --color-field-line: #837d78;
+
+  --font-*: initial;
+  --font-display: var(--font-marcellus), 'Palatino Linotype', Palatino, Georgia, serif;
+  --font-body: var(--font-figtree), 'Segoe UI', 'Trebuchet MS', sans-serif;
+
+  /* Only the demo's sizes. They set the size alone and keep the inherited line height, as the
+     demo does; Tailwind's own sizes (text-base and the rest) would also change it. */
+  --text-*: initial;
+  --text-s1: 1.125rem;
+  --text-s2: 1.3rem;
+  --text-s3: clamp(1.9rem, 1.3rem + 2.2vw, 3rem);
+  --text-s4: clamp(2.7rem, 1.5rem + 4vw, 5rem);
+
+  /* The space between page sections, as py-gap. */
+  --spacing-gap: clamp(3.5rem, 8vw, 6.5rem);
+
+  /* Square corners everywhere. Round things use rounded-full. */
+  --radius: 0;
 }
 
+/* The page's dye. --dye and --on-dye are set on <html> and by DyeProvider, so these must be inline. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-dye: var(--dye);
+  --color-on-dye: var(--on-dye);
+
+  /* shadcn's names, pointed at the demo's values. */
+  --color-background: var(--color-stone);
+  --color-foreground: var(--color-ink);
+  --color-primary: var(--dye);
+  --color-primary-foreground: var(--on-dye);
+  --color-muted-foreground: var(--color-soft);
+  --color-border: var(--color-line);
+  --color-input: var(--color-field-line);
+  --color-ring: var(--color-ink);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: light;
+  }
+  * {
+    min-width: 0;
+    border-color: var(--color-line);
+  }
+  body {
+    background: var(--color-stone);
+    color: var(--color-ink);
+    font: 400 var(--text-s1) / 1.55 var(--font-body);
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: var(--text-s4);
+    line-height: 1.02;
+  }
+  h2 {
+    font-size: var(--text-s3);
+  }
+  h3 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+  /* Tailwind's reset removes link underlines; the demo keeps the browser's default. */
+  a {
+    text-decoration-line: underline;
+  }
+  canvas,
+  svg {
+    max-width: 100%;
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    ::before,
+    ::after {
+      transition: none !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* The page width: 1200px, with 24px at the sides or more where the device has insets. */
+@utility wrap {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-left: max(24px, env(safe-area-inset-left, 0px));
+  padding-right: max(24px, env(safe-area-inset-right, 0px));
+}
+
+/* The brand "Gereh" in the header and footer. */
+@utility brand {
+  font: 400 1.75rem / 1 var(--font-display);
+  text-decoration: none;
+}
+
+/* A link whose 1px underline grows on hover, and stays when it marks the current page. */
+@utility link-underline {
+  text-decoration: none;
+  padding-block: 0.5rem;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.35rem) / 0 1px no-repeat;
+  transition: background-size 0.3s;
+  &:hover,
+  &[aria-current] {
+    background-size: 100% 1px;
+  }
+}
+
+/* A link that always shows its underline. */
+@utility link {
+  display: inline-block;
+  text-decoration: none;
+  padding-block: 0.5rem;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 0.35rem) / 100% 1px
+    no-repeat;
+  transition: background-size 0.3s;
 }

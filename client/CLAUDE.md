@@ -14,7 +14,7 @@ Read `AGENTS.md` here too. Next.js writes it, and it points to the docs for the 
 | `/craft` | The loom and how carpets are made | `craft.html` |
 | `/towns` | Map and the four towns | `towns.html` |
 | `/care` | Care and spills | `care.html` |
-| `/visit` | Visit request. Takes `?piece=`, `?dye=`, `?advice=` | `visit.html` |
+| `/visit` | Visit request. Takes `?carpet=`, `?dye=`, `?suggestion=` | `visit.html` |
 
 Carpet pages are generated at build time for the four ids, and any other id is a 404.
 
@@ -53,6 +53,10 @@ The 3D scene loads with `next/dynamic` and `ssr: false`, called from inside a cl
 - `--dye` and `--on-dye` are CSS variables on the page, so components color themselves from them instead of taking the dye as a prop.
 - Fonts come from `next/font/google`: Marcellus 400 and Figtree 400, 500, 700.
 - Reduced motion: use Tailwind's `motion-reduce:` for CSS, and `usePrefersReducedMotion()` in code.
+- Tailwind's own colors, fonts, text sizes and breakpoints are switched off, so only the demo's exist. The two breakpoints are the demo's: write its `max-width: 800px` rules as `max-md:` and its `560px` rules as `max-sm:`. The text sizes `s1` to `s4` set the size only and keep the inherited line height, as the demo does; for a one-off size use `text-[…]`, which does the same.
+- Utilities from `globals.css`: `wrap` (page width), `brand`, `link-underline` (underline grows on hover, stays when `aria-current`) and `link` (underline always).
+- Join classes with `cn` from `@/lib/utils`, never from the `cn` package directly: ours knows the demo's text sizes.
+- Every page wraps its content in `DyeProvider` (with its starting dye) when it has dye-colored parts or swatches. `Swatches` reads it, or takes `value` and `onChange` when a page holds the dye itself.
 
 ## Carpets on canvas
 

@@ -14,7 +14,7 @@ The "Collection" and "Carpet page" sections of `docs/parity.md`. The `collection
 
 - `/collection`, with every carpet in every dye linking to `/carpets/{id}?dye={dye}`.
 - `/carpets/[id]`, generated at build time for the four ids, with the title "Gereh {name}" and the carpet's lede as description. Unknown ids are a 404.
-- Keep these pages static. Read `?dye=` in a client component with `useSearchParams` inside a `Suspense` boundary, not from the page's `searchParams`, which would render every request on the server. A missing or unknown dye means the carpet's default dye.
+- Keep these pages static. Read `?dye=` in a client component with `useSearchParams` inside a `Suspense` boundary, not from the page's `searchParams`, which would render every request on the server. A missing or unknown dye means the carpet's default dye. The page's HTML can't know the dye, so it arrives in the default one: apply the dye from the address before the next paint and without the 0.8s fade, so at most one frame shows the default. Later swatch choices fade as usual.
 - The large carpet with the magnifier, the swatches (updating `?dye=` without adding history), the facts with the knot count worked out as the demo does, the three close crops, the carpet to scale in the 4 by 5 meter room, and the previous and next links.
 
 The URLs change on purpose: `toranj.html#indigo` becomes `/carpets/toranj?dye=indigo`.
