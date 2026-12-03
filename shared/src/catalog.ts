@@ -1,4 +1,4 @@
-import type { CarpetId, DyeId } from './ids';
+import { carpetIds, type CarpetId, type DyeId } from './ids';
 
 export interface Carpet {
   id: CarpetId;
@@ -86,4 +86,11 @@ export function carpetById(id: CarpetId): Carpet {
 /** The size as the demo shows it: length × width, one decimal, "3.0 × 2.0 m". */
 export function formatSize(carpet: Carpet): string {
   return `${carpet.lengthM.toFixed(1)} × ${carpet.widthM.toFixed(1)} m`;
+}
+
+/** The carpets before and after this one in the collection's order, looping at the ends. */
+export function carpetNeighbours(id: CarpetId): { previous: Carpet; next: Carpet } {
+  const i = carpetIds.indexOf(id);
+  const at = (k: number) => carpetById(carpetIds[(k + carpetIds.length) % carpetIds.length] ?? id);
+  return { previous: at(i - 1), next: at(i + 1) };
 }
