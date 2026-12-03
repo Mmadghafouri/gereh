@@ -9,7 +9,7 @@ Work in order. Each task names the ones it depends on.
 - [x] [F04 Collection and carpet pages](F04-collection-and-carpet-pages/task.md)
 - [x] [F05 Craft, towns, care and visit pages](F05-craft-towns-care-visit/task.md)
 - [x] [F06 Home page](F06-home-page/task.md)
-- [ ] [F07 Home 3D scenes](F07-home-3d-scenes/task.md)
+- [x] [F07 Home 3D scenes](F07-home-3d-scenes/task.md)
 
 **Add the product**
 - [ ] [F08 Advisor API](F08-advisor-api/task.md)
