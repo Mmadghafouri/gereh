@@ -16,9 +16,9 @@ Fictional shoppers. The real readers are people hiring for AI and product engine
 
 1. **The site, rebuilt.** Every page of the demo in `legacy/`, in Next.js, looking and behaving the same. `docs/parity.md` lists what that means.
 2. **Advisor.** On the home page, the visitor types a few words about a room. The AI picks one of four carpets and one of four dyes and says why in one to three sentences. The scene changes to that carpet.
-3. **Visit request.** "Plan a visit" opens `/visit?piece=…&dye=…&advice=…` with the suggestion filled in. Sending it saves a request.
+3. **Visit request.** "Plan a visit" opens `/visit?carpet=…&dye=…&suggestion=…` with the suggestion filled in. Sending it saves a request.
 4. **Feedback.** Thumbs up or down on each suggestion.
-5. **Numbers.** A private endpoint reports suggestions, feedback, form opens and visits sent.
+5. **Numbers.** A private endpoint reports suggestions, feedback, visit form opens and visit requests sent.
 
 ## How it fits together
 
@@ -48,31 +48,31 @@ All under `/api`. JSON in and out.
 | Method and path | Body | Returns |
 |---|---|---|
 | `GET /health` | | `{ ok: true }` when the database answers, 503 otherwise |
-| `POST /advice` | `{ text }`, 10 to 500 characters | `{ id, pieceId, dyeId, reason }` |
-| `POST /advice/:id/feedback` | `{ value }`, `up` or `down` | 204 |
-| `POST /advice/:id/opened` | | 204, marks that the visit form was opened |
-| `POST /visits` | see below | 201 `{ id }` |
+| `POST /suggestions` | `{ text }`, 10 to 500 characters | `{ id, carpetId, dyeId, reason }` |
+| `POST /suggestions/:id/feedback` | `{ value }`, `up` or `down` | 204 |
+| `POST /suggestions/:id/opened` | | 204, marks that the visit form was opened |
+| `POST /visit-requests` | see below | 201 `{ id }` |
 | `GET /stats` | header `Authorization: Bearer ADMIN_TOKEN` | counts, see below |
 
-`POST /visits` body: `name` (required, up to 80), `email` (required), `pieceId`, `dyeId`, `when` (up to 120), `room` (up to 120), `note` (up to 500), `adviceId`.
+`POST /visit-requests` body: `name` (required, up to 80), `email` (required), `carpetId`, `dyeId`, `when` (up to 120), `room` (up to 120), `note` (up to 500), `suggestionId`.
 
-`GET /stats` returns `{ advice, up, down, opened, visits, visitsFromAdvice }`.
+`GET /stats` returns `{ suggestions, up, down, visitFormsOpened, visitRequests, visitRequestsFromSuggestions }`.
 
 Error codes: `invalid_input` 400, `unauthorized` 401, `not_found` 404, `rate_limited` 429, `advisor_declined` 422, `advisor_unavailable` 503, `daily_limit` 503, `internal` 500. A malformed body, or one over 10kb, is `invalid_input` (413 for the size). Every error body is `{ "error": { "code", "message" } }`. `GET /health` is the exception: it answers 503 with `{ ok: false }`.
 
 ## Data
 
-`advice`: `text`, `pieceId`, `dyeId`, `reason`, `model`, `usage` (`inputTokens`, `outputTokens`), `latencyMs`, `feedback` (`up`, `down` or null), `openedVisit` (boolean), `createdAt`. Index on `createdAt`.
+`suggestions`: `text`, `carpetId`, `dyeId`, `reason`, `model`, `usage` (`inputTokens`, `outputTokens`), `latencyMs`, `feedback` (`up`, `down` or null), `openedVisitForm` (boolean), `createdAt`. Index on `createdAt`.
 
-`counters`: one document per UTC day, `{ _id: "advice:2026-12-03", count, createdAt }`, raised in one atomic upsert before each AI call to enforce the daily cap. `createdAt` is set only on insert. A TTL index on `createdAt` deletes each counter after 7 days.
+`counters`: one document per UTC day, `{ _id: "suggestions:2026-12-03", count, createdAt }`, raised in one atomic upsert before each AI call to enforce the daily cap. `createdAt` is set only on insert. A TTL index on `createdAt` deletes each counter after 7 days.
 
-`visits`: `name`, `email`, `pieceId`, `dyeId`, `when`, `room`, `note`, `adviceId`, `createdAt`. A TTL index on `createdAt` deletes each request after 30 days, because it holds personal data and this is a demo. The form says so.
+`visitRequests`: `name`, `email`, `carpetId`, `dyeId`, `when`, `room`, `note`, `suggestionId`, `createdAt`. A TTL index on `createdAt` deletes each request after 30 days, because it holds personal data and this is a demo. The form says so.
 
 ## Limits
 
-- `POST /advice`: 5 per minute per IP, and `ADVICE_DAILY_CAP` per UTC day across everyone. Over the cap it returns `daily_limit`.
-- `POST /visits`: 5 per hour per IP.
-- Feedback and opened: 30 per minute per IP. They need no login, so anyone holding an advice id can vote or mark it opened. This is accepted for a demo, and the README says so.
+- `POST /suggestions`: 5 per minute per IP, and `SUGGESTION_DAILY_CAP` per UTC day across everyone. Over the cap it returns `daily_limit`.
+- `POST /visit-requests`: 5 per hour per IP.
+- Feedback and opened: 30 per minute per IP. They need no login, so anyone holding a suggestion id can vote or mark it opened. This is accepted for a demo, and the README says so.
 
 The daily cap bounds the cost. A spending limit on the API account is the second line of defense.
 

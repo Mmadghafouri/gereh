@@ -42,7 +42,7 @@ Copy text exactly from `legacy/build.mjs` and `legacy/home-original.html`, inclu
 
 ## Inner page header and footer
 
-- [ ] Header: brand "Gereh" linking home, then Collection, Craft, Towns, Care, Visit. The current page's link is underlined and marked current. Carpet pages mark Collection.
+- [ ] Header: brand "Gereh" linking home, then Collection, Craft, Towns, Care, Visit. The current page's link is underlined and marked current. Carpet pages mark Collection. Deliberate change: the demo used `aria-current="page"` there too; the rebuild uses `aria-current="true"` for Collection on carpet pages, so screen readers don't say the visitor is on Collection.
 - [ ] Below 800px the nav gaps shrink to 1.3rem, and below 560px to 1rem with smaller text.
 - [ ] Footer: brand, "Viewings by appointment" and the email on two lines, a two-column list (Home plus the five pages), and "Design demo. The carpets and their details are examples."
 

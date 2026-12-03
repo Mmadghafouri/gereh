@@ -12,7 +12,7 @@ Load the `claude-api` skill and read its eval guidance.
 
 ## Build
 
-- `server/eval/cases.json`: 30 cases. 18 clear, 6 with conflicting wishes, 6 that should be declined (off topic, or trying to change the instructions). Each carpet and each dye is an expected answer at least twice. A case lists every acceptable `pieceId` and `dyeId`, since more than one can be right.
+- `server/eval/cases.json`: 30 cases. 18 clear, 6 with conflicting wishes, 6 that should be declined (off topic, or trying to change the instructions). Each carpet and each dye is an expected answer at least twice. A case lists every acceptable `carpetId` and `dyeId`, since more than one can be right.
 - `server/eval/run.ts`, run with `npm run eval -w @gereh/server`. For each case it calls the real `advise` and checks with code: the right kind of outcome, an accepted carpet, an accepted dye, and a reason of one to three sentences with no price.
 - Output: pass rate per check and overall, every failure with its text, median and 95th percentile latency, total tokens and cost. Save each run in `server/eval/results/` with date, model and prompt version.
 - The runner takes the model id as an option, so the same cases run against several models.

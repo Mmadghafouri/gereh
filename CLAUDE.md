@@ -50,6 +50,8 @@ Pages that exist in `legacy/` are moved over first and improved later. Copy text
 
 ## Names
 
+`CONTEXT.md` is the glossary: use its terms in code, docs and commits, and avoid the words it lists under *Avoid*.
+
 Each carpet has an **id** and a **name**, and they differ for one of them. Code, URLs, API and database use the id.
 
 | id | name | town | default dye |

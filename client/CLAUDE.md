@@ -14,7 +14,7 @@ Read `AGENTS.md` here too. Next.js writes it, and it points to the docs for the 
 | `/craft` | The loom and how carpets are made | `craft.html` |
 | `/towns` | Map and the four towns | `towns.html` |
 | `/care` | Care and spills | `care.html` |
-| `/visit` | Visit request. Takes `?piece=`, `?dye=`, `?advice=` | `visit.html` |
+| `/visit` | Visit request. Takes `?carpet=`, `?dye=`, `?suggestion=` | `visit.html` |
 
 Carpet pages are generated at build time for the four ids, and any other id is a 404.
 

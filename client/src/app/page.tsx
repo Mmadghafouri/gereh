@@ -1,4 +1,4 @@
-import { pieceIds } from '@gereh/shared';
+import { carpetIds } from '@gereh/shared';
 import Image from 'next/image';
 
 export default function Home() {
@@ -39,7 +39,7 @@ export default function Home() {
             center.
           </p>
           <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Carpets from @gereh/shared: {pieceIds.join(', ')}.
+            Carpets from @gereh/shared: {carpetIds.join(', ')}.
           </p>
         </div>
         <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
