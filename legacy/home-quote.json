@@ -1,0 +1,38 @@
+[
+ [
+  "<section class=\"words\"><div class=\"wrap\">\n  <h2>Empires rose and fell around the loom. The knot stayed the same.</h2>\n  <p>Wool, root, leaf and patience. Each carpet takes a weaver many months, and is made to outlive the house it enters.</p>\n</div></section>",
+  "<section class=\"loom\" id=\"loom\"><div class=\"stick\">\n  <canvas id=\"loomCanvas\" aria-hidden=\"true\"></canvas>\n  <div class=\"wrap txt\"><h2><span>Empires rose and fell around the loom.</span> <span>The knot stayed the same.</span></h2>\n  <p>Wool, root, leaf and patience. Each carpet takes a weaver many months, and is made to outlive the house it enters.</p></div>\n</div></section>"
+ ],
+ [
+  ".words{background:var(--dye);color:var(--on-dye);transition:background .8s,color .8s}\n.words .wrap{display:grid;gap:1.4rem;padding-block:clamp(4rem,9vw,7.5rem);max-width:1200px}\n.words h2{font-size:clamp(1.9rem,1.2rem + 3.1vw,3.9rem);max-width:20ch}\n.words p{max-width:44ch;font-size:var(--s2)}\n",
+  ".loom{height:210vh;background:#d8cdbc}\n.loom .stick{position:sticky;top:0;height:100vh;min-height:560px;overflow:hidden}\n.loom canvas{position:absolute;inset:0;width:100%;height:100%}\n.loom .txt{position:relative;isolation:isolate;display:grid;gap:1.2rem;justify-items:center;text-align:center;padding-top:clamp(3rem,9vh,6rem)}\n.loom .txt::before{content:\"\";position:absolute;inset:0 0 -2rem;z-index:-1;background:radial-gradient(closest-side,#d8cdbc 55%,rgba(216,205,188,0))}\n.loom h2{font-size:clamp(2rem,1rem + 2.7vw,3.4rem)}\n.loom h2 span{display:block}\n.loom p{max-width:46ch;font-size:var(--s2)}\n@media (prefers-reduced-motion:reduce){.loom{height:auto}.loom .stick{position:relative}}\n"
+ ],
+ [
+  "Alegreya+Sans:wght@400;500;700&family=Aref+Ruqaa:wght@400;700",
+  "Figtree:wght@400;500;700&family=Marcellus"
+ ],
+ [
+  "--display:\"Aref Ruqaa\",\"Palatino Linotype\",Palatino,Georgia,serif;",
+  "--display:\"Marcellus\",\"Palatino Linotype\",Palatino,Georgia,serif;"
+ ],
+ [
+  "--body:\"Alegreya Sans\",\"Trebuchet MS\",\"Segoe UI\",sans-serif;",
+  "--body:\"Figtree\",\"Segoe UI\",\"Trebuchet MS\",sans-serif;"
+ ],
+ [
+  "  .views{gap:.25rem .95rem}\n",
+  "  .views{gap:.25rem .7rem;font-size:1rem}\n"
+ ],
+ [
+  "view('yard');\n})();",
+  "/* ---------- the loom behind the quote: the carpet rises as the page scrolls ---------- */\nvar loomRug,loomReady=false,loomRaf=0;\nfunction loomDraw(){\n  loomRaf=0;var cv=$('loomCanvas'),sec=$('loom'),w=cv.clientWidth,h=cv.clientHeight;if(!w)return;\n  var d=Math.min(devicePixelRatio||1,2),pw=Math.round(w*d),ph=Math.round(h*d);if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}\n  var c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);\n  var box=sec.getBoundingClientRect(),t=reduce?1:Math.max(0,Math.min(1,-box.top/Math.max(1,box.height-h))),top=cv.getBoundingClientRect().top;\n  var room=Math.max(60,h-(sec.querySelector('.txt').getBoundingClientRect().bottom-top)-36),rise=room*(.55+.45*t),fell=h-rise,x;\n  c.fillStyle='#d8cdbc';c.fillRect(0,0,w,h);\n  for(x=2;x<w;x+=7){c.fillStyle='#e9dec6';c.fillRect(x,0,2.2,fell);c.fillStyle='#bfb092';c.fillRect(x+2.2,0,.7,fell)}\n  if(!loomReady)return;\n  var s=loomRug.width/w,fr=Math.round(loomRug.width*.028),cut=Math.min(rise*s,loomRug.height-2*fr);\n  c.drawImage(loomRug,0,loomRug.height-fr-cut,loomRug.width,cut,0,fell,w,rise);\n  c.fillStyle='#f1e8d6';c.fillRect(0,fell-2,w,3);\n}\nfunction loomKick(){if(!loomRaf)loomRaf=requestAnimationFrame(loomDraw)}\nfunction loomPaint(){if(!loomReady)return;knotRug(loomRug,PIECES[0],PAL[state.pal],860,innerWidth<860?1:2);loomKick()}\n(function(){\n  function start(){if(loomReady)return;loomRug=document.createElement('canvas');loomReady=true;loomPaint()}\n  if(window.IntersectionObserver){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();start()}},{rootMargin:'700px'});io.observe($('loom'))}else start();\n  addEventListener('scroll',loomKick,{passive:true});new ResizeObserver(loomKick).observe($('loomCanvas'));\n  if(document.fonts)document.fonts.ready.then(loomKick);loomDraw();\n})();\nview('yard');\n})();"
+ ],
+ [
+  "if(k===state.scene)scenes[k].relay();else scenes[k].stale=true});\n}",
+  "if(k===state.scene)scenes[k].relay();else scenes[k].stale=true});loomPaint();\n}"
+ ],
+ [
+  "one band below takes the color of whichever dye is chosen. Four parts: house, words,",
+  "the loom behind the quote weaves in whichever dye is chosen. Four parts: house, loom,"
+ ]
+]

@@ -1,0 +1,30 @@
+# F07 Home 3D scenes
+
+**Depends on:** F06
+
+## Goal
+
+The yard and the room, moved into the React home page and behaving exactly as in the demo.
+
+## Read first
+
+The "3D scenes" part of `docs/parity.md`. `client/CLAUDE.md`, The home scene. The scene code in `legacy/site/index.html`, from `/* ---------- 3D courtyard` to `function flat`.
+
+## Build
+
+- `three@0.128.0` and `@types/three@0.128.0`, imported as a module rather than from the CDN.
+- `lib/scene/yard.ts` and `lib/scene/room.ts`: the demo's scene code moved to TypeScript, split into readable parts (buildings, people, pool, carpet, camera, loop). Keep every number. Each returns `setCarpet`, `setView` and `dispose`.
+- `dispose` stops the loop, removes listeners and observers, and frees geometries, materials, textures and the renderer.
+- `HeroScene`: loaded with `next/dynamic` and `ssr: false`. Builds the yard on mount and the room the first time it is chosen, and follows `CarpetChoice`.
+- The fallback without WebGL, as in the demo.
+
+This task moves code. Changes to how the scenes look belong in a later task.
+
+## Done when
+
+- [ ] Side by side with the demo, both scenes match at 375px and 1280px, in all four dyes, in all four views.
+- [ ] Every item under "3D scenes" in `docs/parity.md` works and is ticked.
+- [ ] Switching between yard and room 20 times leaves no growing memory in the performance panel, and the console shows no WebGL context warnings.
+- [ ] In development, with React running effects twice, only one scene is running.
+- [ ] Three.js is not in the first JavaScript the page loads.
+- [ ] With WebGL turned off in the browser, the fallback shows and the rest of the page works.

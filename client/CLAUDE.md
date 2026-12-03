@@ -1,0 +1,77 @@
+# Client
+
+The Gereh website: Next.js App Router, React, TypeScript, Tailwind CSS and shadcn/ui. Runs on port 3000.
+
+## Routes
+
+| Route | Page | Old file |
+|---|---|---|
+| `/` | Home: 3D scene, loom, carpets, visit | `index.html` |
+| `/collection` | All carpets in all dyes | `collection.html` |
+| `/carpets/[id]` | One carpet. `?dye=` picks the dye | `toranj.html#indigo` and the others |
+| `/craft` | The loom and how carpets are made | `craft.html` |
+| `/towns` | Map and the four towns | `towns.html` |
+| `/care` | Care and spills | `care.html` |
+| `/visit` | Visit request. Takes `?piece=`, `?dye=`, `?advice=` | `visit.html` |
+
+Carpet pages are generated at build time for the four ids, and any other id is a 404.
+
+## Folders
+
+```
+client/src/
+  app/                 routes only: layout, pages, metadata
+  components/ui/       shadcn components, added with the shadcn CLI
+  components/site/     header, footer, swatches, dye band, links
+  components/carpet/   canvases that draw carpets
+  components/home/     hero, scene, loom section, rail, advisor
+  lib/loom/            the carpet drawing code
+  lib/scene/           the two Three.js scenes
+  lib/api.ts           the only place that calls /api
+```
+
+Text and carpet data come from `@gereh/shared`, never written again in the client.
+
+## Server and client components
+
+Pages are server components, so their text arrives as HTML. Anything that uses a canvas, the window, pointer events or state is a client component. Keep client components small and leaf-shaped, so a whole page doesn't become client code.
+
+The 3D scene loads with `next/dynamic` and `ssr: false`, called from inside a client component: Next.js refuses `ssr: false` in a server component. Three.js must not run on the server or in the first page bundle.
+
+## Styling
+
+- Tailwind classes only. The demo's design values live once, in the `@theme` block of `src/app/globals.css`: colors (`stone`, `ink`, `soft`, `line`, `warp`, `dye`, `on-dye`), the fonts, and the type sizes `s1` to `s4`.
+- shadcn's own variables point at those values: background stone, foreground ink, primary the dye, muted text soft, border line, radius 0. Restyle shadcn components to match the demo, not the other way around.
+- `--dye` and `--on-dye` are CSS variables on the page, so components color themselves from them instead of taking the dye as a prop.
+- Fonts come from `next/font/google`: Marcellus 400 and Figtree 400, 500, 700.
+- Reduced motion: use Tailwind's `motion-reduce:` for CSS, and `usePrefersReducedMotion()` in code.
+
+## Carpets on canvas
+
+`lib/loom/` is the demo's drawing code (designs, palettes, `knotRug`) in TypeScript. It has exactly one copy. Its output must stay pixel-identical to `legacy/site/loom.js`, and a test checks this.
+
+Drawing is slow, so canvases on a page go through one shared queue that draws one carpet at a time. Set each canvas's aspect ratio before it is drawn, so the page doesn't shift.
+
+## The home scene
+
+`lib/scene/` holds the yard and the room as plain Three.js, moved from the demo. Each is a function that takes a canvas and returns controls: `setCarpet(id, dye)`, `setView(view)`, `dispose()`. React never touches Three.js objects directly, and the animation loop never causes a React render.
+
+The chosen carpet, dye and view live in one context, `CarpetChoice`. The swatches, the rail, the view buttons, the advisor and the scene all read and write it.
+
+Every effect that creates a scene, observer or listener returns a cleanup that removes it. React runs effects twice in development, and a scene that isn't disposed leaves a WebGL context behind. Browsers allow only a limited number at once.
+
+## Calling the API
+
+`/api/*` is forwarded to the Express server by a rewrite in `next.config.ts`, using `API_URL` from `.env.local`, or `http://localhost:4000` when it is unset. Next.js reads it when building, so a change needs a rebuild. Components call `lib/api.ts`, which checks every response against the schemas in `@gereh/shared`. No route handlers or server actions here: the API belongs to `server/`.
+
+## Text from outside
+
+Advisor answers and anything a visitor typed are rendered as React text, never with `dangerouslySetInnerHTML`.
+
+## Accessibility
+
+Touch targets at least 44px, everything usable by keyboard, a visible focus ring, labels on every field, and a status message read out when an answer arrives. Canvases that show something have `role="img"` and a label, and the demo's labels are the starting point.
+
+## Checking a change
+
+`npm run lint`, `npm run typecheck` and `npm test` pass. Then open the page and the matching legacy page side by side at 375px and 1280px, change dye, and check the console has no errors or warnings, including hydration warnings.
