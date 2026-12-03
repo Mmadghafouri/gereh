@@ -7,7 +7,14 @@ import type { SceneSetup } from './stage';
 export type SceneId = Extract<ViewId, 'yard' | 'room'>;
 
 export type ToWorker =
-  | { type: 'build'; scene: SceneId; canvas: OffscreenCanvas; setup: SceneSetup }
+  /** `carpets`: a port to the page's carpet worker, which draws the scene's carpets. */
+  | {
+      type: 'build';
+      scene: SceneId;
+      canvas: OffscreenCanvas;
+      setup: SceneSetup;
+      carpets: MessagePort | null;
+    }
   | { type: 'carpet'; carpet: CarpetId; dye: DyeId }
   | { type: 'view'; view: ViewId }
   | { type: 'resize'; width: number; height: number }

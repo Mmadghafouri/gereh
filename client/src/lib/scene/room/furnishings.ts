@@ -3,10 +3,16 @@
 import * as T from 'three';
 import { TAU } from '@/lib/loom';
 import { canvasTexture, box, lathe, mat, tex } from '../kit';
-import { railCarpet } from '../rail-carpet';
+import type { AnyCanvas } from '@/lib/loom';
 import type { RoomContext } from './context';
 
-export function furnishings({ sc, add, m, up, lamps }: RoomContext) {
+/** The carpets woven into the room's cushions, drawn before it is built. */
+export const ROOM_RUGS = ['boteh', 'mahi'] as const;
+
+export function furnishings(
+  { sc, add, m, up, lamps }: RoomContext,
+  drawn: Record<(typeof ROOM_RUGS)[number], AnyCanvas>,
+) {
   const brass = mat(0xb88a3e, { metalness: 0.7, roughness: 0.35 });
   const glow = new T.MeshStandardMaterial({
     color: 0xffd08a,
@@ -16,8 +22,8 @@ export function furnishings({ sc, add, m, up, lamps }: RoomContext) {
   });
 
   // Cushions in the Boteh's and the Mahi's weave, on a termeh runner, with velvet bolsters.
-  const cm = (['boteh', 'mahi'] as const).map((id) => {
-    const t = canvasTexture(railCarpet(id));
+  const cm = ROOM_RUGS.map((id) => {
+    const t = canvasTexture(drawn[id]);
     t.encoding = T.sRGBEncoding;
     t.repeat.set(0.94, 0.5);
     t.offset.set(0.03, 0.25);

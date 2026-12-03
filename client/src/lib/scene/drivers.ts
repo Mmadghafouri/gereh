@@ -2,6 +2,7 @@
 // page's main thread where it cannot. Either way the page holds the same SceneHandle. This file
 // does not load Three.js; each path loads it only when it builds.
 import type { CarpetId, DyeId, ViewId } from '@gereh/shared';
+import { carpetPort } from '@/lib/loom';
 import { isLookKey } from './camera';
 import type { FromWorker, SceneId, ToWorker } from './messages';
 import type { Scene, SceneControls, SceneSetup, SceneStart } from './stage';
@@ -127,7 +128,11 @@ function inWorker(
 
   const setup = setupFor(canvas, start);
   const offscreen = canvas.transferControlToOffscreen();
-  send({ type: 'build', scene: id, canvas: offscreen, setup }, [offscreen]);
+  const carpets = carpetPort();
+  send({ type: 'build', scene: id, canvas: offscreen, setup, carpets }, [
+    offscreen,
+    ...(carpets ? [carpets] : []),
+  ]);
   const links = wire(
     canvas,
     {
@@ -203,9 +208,12 @@ function onPage(
   let links: ReturnType<typeof wire> | null = null;
 
   import('./build')
-    .then(({ buildScene }) => {
-      if (done) return;
-      const built = buildScene(id, canvas, setupFor(canvas, start));
+    .then(({ buildScene }) => buildScene(id, canvas, setupFor(canvas, start)))
+    .then((built) => {
+      if (done) {
+        built.dispose();
+        return;
+      }
       links = wire(canvas, { ...built.input, resize: built.resize, run: built.run }, () => active);
       links.update();
       scene.built(built);

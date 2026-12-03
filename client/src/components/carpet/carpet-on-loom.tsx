@@ -3,15 +3,21 @@
 import { craftPage } from '@gereh/shared';
 import { useEffect, useRef, useState } from 'react';
 import { Slider } from '@/components/ui/slider';
-import { drawLoom, enqueueDraw, loom, weaveCarpet } from '@/lib/loom';
+import { drawLoom, loom, weaveCarpet, type Drawing } from '@/lib/loom';
 
 /** The Toranj on the loom, woven up to the row the slider is on. */
 export function CarpetOnLoom() {
   const ref = useRef<HTMLCanvasElement>(null);
-  const [rug, setRug] = useState<HTMLCanvasElement | null>(null);
+  const [rug, setRug] = useState<Drawing | null>(null);
   const [row, setRow] = useState(loom.startRow);
 
-  useEffect(() => enqueueDraw(() => setRug(weaveCarpet())), []);
+  useEffect(() => {
+    let current = true;
+    void weaveCarpet().then((drawing) => current && setRug(drawing));
+    return () => {
+      current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (ref.current && rug) drawLoom(ref.current, rug, row);

@@ -5,15 +5,20 @@ import type { AnyCanvas } from '@/lib/loom';
 import type { Aim } from '../camera';
 import { floorCarpet } from '../carpet';
 import { renderer, sunLight } from '../kit';
+import { railCarpets } from '../rail-carpet';
 import { stage, type Scene, type SceneSetup } from '../stage';
 import { columns } from './columns';
 import { roomContext } from './context';
-import { furnishings } from './furnishings';
+import { furnishings, ROOM_RUGS } from './furnishings';
 import { roomFloor, walls } from './walls';
 
-/** Builds the room on the canvas. Throws when WebGL is unavailable. */
-export function createRoom(cv: AnyCanvas, setup: SceneSetup): Scene {
+/**
+ * Builds the room on the canvas once its carpets are drawn, and draws its first frame. Fails when
+ * WebGL is unavailable.
+ */
+export async function createRoom(cv: AnyCanvas, setup: SceneSetup): Promise<Scene> {
   const r = renderer(cv, setup.pixelRatio);
+  const drawn = railCarpets(ROOM_RUGS);
   const sc = new T.Scene();
   const cam = new T.PerspectiveCamera(36, 1, 0.1, 120);
   sc.background = new T.Color(0xe7e3de);
@@ -29,7 +34,7 @@ export function createRoom(cv: AnyCanvas, setup: SceneSetup): Scene {
   roomFloor(room);
   walls(room);
   columns(room);
-  furnishings(room);
+  furnishings(room, await drawn);
   const lit = room.lamps.map((lamp) => lamp.intensity);
   const carpet = floorCarpet(sc, room.add, r, {
     scale: 2.2,

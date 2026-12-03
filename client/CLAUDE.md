@@ -65,15 +65,25 @@ The 3D scene loads with `next/dynamic` and `ssr: false`, called from inside a cl
 
 ## Carpets on canvas
 
-`lib/loom/` is the demo's drawing code (designs, palettes, `knotRug`) in TypeScript. It has exactly one copy. Its output must stay pixel-identical to `legacy/site/loom.js`, and a test checks this.
+`lib/loom/` is the demo's drawing code (designs, palettes, `knotRug`) in TypeScript. It has exactly one copy. Its output must stay pixel-identical to `legacy/site/loom.js` drawn the same way, and `e2e/loom.spec.ts` checks this both on the page and in a worker.
 
-Drawing is slow, so canvases on a page go through one shared queue that draws one carpet at a time. Set each canvas's aspect ratio before it is drawn, so the page doesn't shift. `CarpetCanvas` does both: it takes the carpet, dye, knots across and pixels per knot, and gets its exact shape from `knottedSize`. A large carpet still holds the main thread for up to about 0.3s, as in the demo.
+Drawing is slow, so nothing draws carpets with `knotRug` directly: call `drawCarpet` and copy the result onto a canvas with `putDrawing`. `drawCarpet` asks the carpet worker (`carpet.worker.ts`), which draws off the main thread and keeps recent drawings, so a carpet asked for again comes back at once. Where the worker cannot start, carpets are drawn on the page through one shared queue, one at a time, as the demo did. Chrome draws motif edges slightly differently in a worker than on a page (about 1% of knots, along edges), so tests that compare a page's pixels with the demo's keep the worker from loading: block `/turbopack-worker/`.
+
+Set each canvas's aspect ratio before it is drawn, so the page doesn't shift. `CarpetCanvas` does this: it takes the carpet, dye, knots across and pixels per knot, and gets its exact shape from `knottedSize`.
 
 ## The home scene
 
-`lib/scene/` holds the yard and the room as plain Three.js, moved from the demo. Each is a function that takes a canvas and returns controls: `setCarpet(id, dye)`, `setView(view)`, `dispose()`. React never touches Three.js objects directly, and the animation loop never causes a React render. `yard/` and `room/` build what each scene shows; `stage.ts`, `carpet.ts`, `camera.ts` and `loop.ts` are what both share once built.
+`lib/scene/` holds the yard and the room as plain Three.js, moved from the demo. `yard/` and `room/` build what each scene shows; `stage.ts`, `carpet.ts`, `camera.ts` and `loop.ts` are what both share once built. None of it touches the page: it gets the canvas's size, whether it can be seen, and the visitor's pointer and keys as plain calls, so the same code runs in a worker.
 
-`dispose()` frees the WebGL context at once, and a canvas whose context is lost can never get another. So `HeroScene` gives every build a new canvas: React's second run of effects in development builds the scene again on a fresh one.
+`drivers.ts` runs a scene for the page. Where the browser can hand a canvas to a worker, each scene runs in its own worker (`scene.worker.ts`) on an `OffscreenCanvas`: building, shaders, and every frame leave the main thread, and its carpets come from the carpet worker through a port. Elsewhere the same code runs on the page. Either way `HeroScene` holds a `SceneHandle`: `setCarpet`, `setView`, `show(on, drawn)` and `dispose`. React never touches Three.js objects, and frames never cause a React render. The page imports only `@/lib/scene`, which does not load Three.js; each path loads it when it builds.
+
+A scene shows once it has drawn a frame with the chosen carpet: until then the one before stays. The yard is built first; once it shows and the page is idle, the room is built out of sight, so choosing it is instant. Hidden scenes stay laid out (`invisible`, not `hidden`) so each is built at the size it shows at.
+
+Each scene compiles every shader when it is built. Anything that changes the number of lights recompiles every lit shader and holds the graphics card: dim a light to nothing instead of hiding it (see the room's lamps).
+
+`dispose()` frees the WebGL context at once, and a canvas whose context is lost, or that was handed to a worker, can never get another. So every build gets a new canvas: React's second run of effects in development builds the scene again on a fresh one.
+
+The test build (`GEREH_DEV_PAGES=1`) adds `window.gerehSceneFrame()`, which gives the shown scene's next frame: a worker's canvas cannot be read from the page. `scripts/measure-home.mjs` measures the home page's freezes on a graphics card.
 
 The chosen carpet, dye and view live in one context, `CarpetChoice`. The swatches, the rail, the view buttons, the advisor and the scene all read and write it.
 

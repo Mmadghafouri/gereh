@@ -2,7 +2,7 @@
 
 import { carpetById, type CarpetId } from '@gereh/shared';
 import { useEffect, useRef } from 'react';
-import { enqueueDraw, fullDetail, knotRug, paletteFor } from '@/lib/loom';
+import { drawCarpet, fullDetail } from '@/lib/loom';
 import { cn } from '@/lib/utils';
 
 /** The crop's height as a share of its width: the demo's .6667, for a 3 by 2 picture. */
@@ -29,15 +29,13 @@ export function TownCrop({
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
-  useEffect(
-    () =>
-      enqueueDraw(() => {
+  useEffect(() => {
+    let current = true;
+    const carpet = carpetById(carpetId);
+    void drawCarpet({ carpet: carpetId, dye: carpet.defaultDye, ...fullDetail(carpet) }).then(
+      (source) => {
         const canvas = ref.current;
-        if (!canvas) return;
-        const carpet = carpetById(carpetId);
-        const { knotsAcross, pixelsPerKnot } = fullDetail(carpet);
-        const source = document.createElement('canvas');
-        knotRug(source, carpet, paletteFor(carpet.defaultDye), knotsAcross, pixelsPerKnot);
+        if (!current || !canvas) return;
         const n = Math.round(source.width * size);
         const m = Math.round(n * RATIO);
         canvas.width = n;
@@ -55,9 +53,12 @@ export function TownCrop({
             n,
             m,
           );
-      }),
-    [carpetId, x, y, size],
-  );
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [carpetId, x, y, size]);
 
   return (
     <canvas

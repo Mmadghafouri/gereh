@@ -59,6 +59,12 @@ const DRAWN = { timeout: 15_000 };
 
 test.describe('the loom section', () => {
   test.use({ viewport: { width: 1280, height: 900 } });
+  // The carpet drawn on the page, as the demo draws it: a worker draws motif edges slightly
+  // differently, and e2e/loom.spec.ts checks the worker's carpets against the demo's in a
+  // worker. These tests are about the loom drawn around the carpet.
+  test.beforeEach(async ({ page }) => {
+    await page.route(/turbopack-worker/, (route) => route.abort());
+  });
 
   test('weaves the carpet as the demo does, in every dye', async ({ page }) => {
     // The demo's own scene is left out: the test needs only its loom.

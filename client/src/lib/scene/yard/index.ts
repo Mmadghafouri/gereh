@@ -5,17 +5,22 @@ import type { AnyCanvas } from '@/lib/loom';
 import type { Aim } from '../camera';
 import { floorCarpet } from '../carpet';
 import { renderer, sunLight, tex } from '../kit';
+import { railCarpets } from '../rail-carpet';
 import { stage, type Scene, type SceneSetup } from '../stage';
 import { porch, surroundings, yardFloor } from './buildings';
 import { yardContext } from './context';
-import { furnishings } from './furnishings';
+import { furnishings, YARD_RUGS } from './furnishings';
 import { garden } from './garden';
 import { people } from './people';
 import { pool } from './pool';
 
-/** Builds the yard on the canvas. Throws when WebGL is unavailable. */
-export function createYard(cv: AnyCanvas, setup: SceneSetup): Scene {
+/**
+ * Builds the yard on the canvas once its carpets are drawn, and draws its first frame. Fails when
+ * WebGL is unavailable.
+ */
+export async function createYard(cv: AnyCanvas, setup: SceneSetup): Promise<Scene> {
   const r = renderer(cv, setup.pixelRatio);
+  const drawn = railCarpets(YARD_RUGS);
   const sc = new T.Scene();
   const cam = new T.PerspectiveCamera(38, 1, 0.1, 120);
   sc.background = tex(8, 256, (c, w, h) => {
@@ -38,7 +43,7 @@ export function createYard(cv: AnyCanvas, setup: SceneSetup): Scene {
   surroundings(yard);
   const { fruit, pot } = garden(yard);
   const water = pool(yard, pot);
-  const things = furnishings(yard, fruit);
+  const things = furnishings(yard, fruit, await drawn);
   const folk = people(yard, things.takht);
   const carpet = floorCarpet(sc, yard.add, r, {
     scale: 1.55,

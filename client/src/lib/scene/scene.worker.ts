@@ -2,13 +2,15 @@
 // carpets and every frame happen here, so the page's main thread never waits for them.
 // First: Three.js needs it as it loads.
 import './worker-window';
+import { drawThrough } from '@/lib/loom';
 import { buildScene } from './build';
 import type { FromWorker, ToWorker } from './messages';
 import type { Scene } from './stage';
 
 const post = (message: FromWorker) => self.postMessage(message);
 
-let scene: Scene | null = null;
+/** The scene, once asked to build: every message after waits for it, in the order sent. */
+let scene: Promise<Scene | null> | null = null;
 let canvas: OffscreenCanvas | null = null;
 
 /** The canvas's current drawing as a PNG data URL. Call it just after a frame is drawn. */
@@ -21,58 +23,52 @@ async function png(cv: OffscreenCanvas) {
   });
 }
 
-self.onmessage = (event: MessageEvent<ToWorker>) => {
-  const m = event.data;
-  if (m.type === 'build') {
-    if (typeof requestAnimationFrame !== 'function') {
-      post({ type: 'failed', reason: 'no animation frames in a worker' });
-      return;
-    }
-    try {
-      canvas = m.canvas;
-      scene = buildScene(m.scene, m.canvas, m.setup);
-      post({ type: 'built' });
-    } catch (error) {
-      post({ type: 'failed', reason: String(error) });
-    }
-    return;
+async function build(m: Extract<ToWorker, { type: 'build' }>): Promise<Scene | null> {
+  if (typeof requestAnimationFrame !== 'function') {
+    post({ type: 'failed', reason: 'no animation frames in a worker' });
+    return null;
   }
-  if (m.type === 'dispose') {
-    scene?.dispose();
-    scene = null;
-    post({ type: 'disposed' });
-    self.close();
-    return;
+  canvas = m.canvas;
+  if (m.carpets) drawThrough(m.carpets);
+  try {
+    const built = await buildScene(m.scene, m.canvas, m.setup);
+    post({ type: 'built' });
+    return built;
+  } catch (error) {
+    post({ type: 'failed', reason: String(error) });
+    return null;
   }
-  if (!scene) return;
+}
+
+function apply(s: Scene, m: ToWorker) {
   switch (m.type) {
     case 'carpet':
-      scene.setCarpet(m.carpet, m.dye);
+      s.setCarpet(m.carpet, m.dye);
       break;
     case 'view':
-      scene.setView(m.view);
+      s.setView(m.view);
       break;
     case 'resize':
-      scene.resize(m.width, m.height);
+      s.resize(m.width, m.height);
       break;
     case 'run':
-      scene.run(m.on);
+      s.run(m.on);
       break;
     case 'down':
-      scene.input.down(m.x, m.y);
+      s.input.down(m.x, m.y);
       break;
     case 'move':
-      scene.input.move(m.x, m.y);
+      s.input.move(m.x, m.y);
       break;
     case 'up':
-      scene.input.up();
+      s.input.up();
       break;
     case 'key':
-      scene.input.key(m.key);
+      s.input.key(m.key);
       break;
     case 'frame': {
       const cv = canvas!;
-      scene.afterFrame(() => {
+      s.afterFrame(() => {
         if (!m.read) post({ type: 'frame', id: m.id });
         // Read now, while the drawing is in the canvas; the conversion finishes later.
         else void png(cv).then((data) => post({ type: 'frame', id: m.id, png: data }));
@@ -80,4 +76,22 @@ self.onmessage = (event: MessageEvent<ToWorker>) => {
       break;
     }
   }
+}
+
+self.onmessage = (event: MessageEvent<ToWorker>) => {
+  const m = event.data;
+  if (m.type === 'build') {
+    scene = build(m);
+    return;
+  }
+  if (!scene) return;
+  if (m.type === 'dispose') {
+    void scene.then((s) => {
+      s?.dispose();
+      post({ type: 'disposed' });
+      self.close();
+    });
+    return;
+  }
+  void scene.then((s) => s && apply(s, m));
 };

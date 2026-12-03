@@ -25,3 +25,4 @@ Work in order. Each task names the ones it depends on.
 
 **Optional, after F15**
 - [ ] [F16 Three.js upgrade](F16-threejs-upgrade/task.md)
+- [ ] [F17 Lighter frames](F17-lighter-frames/task.md)

@@ -68,7 +68,8 @@ interface StageOptions {
   beforeRender?(el: number): void;
 }
 
-export function stage(o: StageOptions): Scene {
+/** Lays the first carpet down, compiles every shader, and draws the first frame. */
+export async function stage(o: StageOptions): Promise<Scene> {
   const { renderer: r, scene: sc, camera: cam, carpet, setup } = o;
   const { reduced, small } = setup;
   let { carpet: carpetId, dye, view } = setup;
@@ -76,8 +77,12 @@ export function stage(o: StageOptions): Scene {
   let prog = reduced ? 1 : 0.6;
   let wide = true;
   let after: (() => void)[] = [];
+  let stopped = false;
+  // The carpet asked for last, while it is being drawn.
+  let asked = 0;
+  let laying: Promise<void> = Promise.resolve();
 
-  carpet.paint(carpetId, dye, small);
+  (await carpet.load(carpetId, dye, small))();
   carpet.unroll(ease(prog));
 
   const resize = (w: number, h: number) => {
@@ -113,10 +118,16 @@ export function stage(o: StageOptions): Scene {
       if (next === carpetId && nextDye === dye) return;
       carpetId = next;
       dye = nextDye;
-      carpet.paint(carpetId, dye, small);
-      prog = reduced ? 1 : 0;
-      carpet.unroll(ease(prog));
-      loop.kick();
+      const ask = ++asked;
+      // The carpet before stays until the new one is drawn; then the new one unrolls. A carpet
+      // asked for in between replaces it.
+      laying = carpet.load(next, nextDye, small).then((lay) => {
+        if (ask !== asked || stopped) return;
+        lay();
+        prog = reduced ? 1 : 0;
+        carpet.unroll(ease(prog));
+        loop.kick();
+      });
     },
     setView(next) {
       view = next;
@@ -129,10 +140,22 @@ export function stage(o: StageOptions): Scene {
     run: loop.run,
     input: look.input,
     afterFrame(then) {
-      after.push(then);
-      loop.kick();
+      // Once the carpet asked for lies on the floor: the page shows a scene, and the tests read
+      // it, only with the carpet chosen.
+      const wait = () => {
+        const current = laying;
+        void current.then(() => {
+          if (stopped) return;
+          // A newer carpet was asked for meanwhile: wait for that one too.
+          if (current !== laying) return wait();
+          after.push(then);
+          loop.kick();
+        });
+      };
+      wait();
     },
     dispose() {
+      stopped = true;
       loop.stop();
       disposeAll(sc, r);
     },

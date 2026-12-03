@@ -4,7 +4,6 @@ import { carpetById } from '@gereh/shared';
 import * as T from 'three';
 import type { AnyCanvas } from '@/lib/loom';
 import { canvasTexture, ball, box, lathe, mat } from '../kit';
-import { railCarpet } from '../rail-carpet';
 import type { YardContext } from './context';
 
 /** A two-sided material showing a drawn carpet, its fringe cut out where the canvas is clear. */
@@ -15,13 +14,14 @@ function rugMaterial(cv: AnyCanvas) {
   return mat(0xffffff, { map: t, side: T.DoubleSide, alphaTest: 0.4, roughness: 1 });
 }
 
-export function furnishings({ add, grp, m }: YardContext, fruit: T.Material) {
-  const drawn = {
-    mahi: railCarpet('mahi'),
-    heriz: railCarpet('heriz'),
-    boteh: railCarpet('boteh'),
-  };
+/** The carpets the yard shows besides the one on the floor, drawn before it is built. */
+export const YARD_RUGS = ['mahi', 'heriz', 'boteh'] as const;
 
+export function furnishings(
+  { add, grp, m }: YardContext,
+  fruit: T.Material,
+  drawn: Record<(typeof YARD_RUGS)[number], AnyCanvas>,
+) {
   // The Mahi and the Setareh, hung from the beam, rippling slightly.
   const hung = (
     [
