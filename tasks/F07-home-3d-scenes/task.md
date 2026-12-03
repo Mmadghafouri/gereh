@@ -24,7 +24,8 @@ This task moves code. Changes to how the scenes look belong in a later task.
 
 - [ ] Side by side with the demo, both scenes match at 375px and 1280px, in all four dyes, in all four views.
 - [ ] Every item under "3D scenes" in `docs/parity.md` works and is ticked.
-- [ ] Switching between yard and room 20 times leaves no growing memory in the performance panel, and the console shows no WebGL context warnings.
+- [ ] Each scene is built once and kept, as in the demo. Leaving the home page runs `dispose` for each one built.
+- [ ] Going from home to `/collection` and back 15 times gives no WebGL context warning in the console, and the scene still works.
 - [ ] In development, with React running effects twice, only one scene is running.
-- [ ] Three.js is not in the first JavaScript the page loads.
-- [ ] With WebGL turned off in the browser, the fallback shows and the rest of the page works.
+- [ ] The script tags in the home page's HTML do not include Three.js. It loads afterwards, as its own file.
+- [ ] In Chromium started with `--disable-webgl --disable-3d-apis`, the fallback shows, the view buttons are hidden, and the rest of the page works. A Playwright test covers this.

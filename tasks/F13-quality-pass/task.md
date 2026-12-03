@@ -8,7 +8,7 @@ Everything checked once more across the whole site before it goes live.
 
 ## Build
 
-- Playwright end-to-end tests: every page loads with no console errors, the dye and carpet choices work, and the path from advice to sent visit request works, with the AI mocked.
+- Playwright end-to-end tests: every page loads with no console errors, the dye and carpet choices work, and the path from advice to sent visit request works, with every `/api` call answered by `page.route`, against `next build` and `next start`.
 - Accessibility check on every page with axe in Playwright. Fix everything it reports.
 - Metadata for every page: title, description, Open Graph image. `sitemap.ts`, `robots.ts`, a favicon, and a 404 page in the site's style.
 - Lighthouse on home and one carpet page, on a mobile profile. Fix the largest problems found.

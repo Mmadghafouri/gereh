@@ -20,4 +20,4 @@ A visitor describes a room on the home page and watches the scene change to the 
 - [ ] Each failure state was triggered and shows its message, and the rest of the page still works.
 - [ ] A reason containing HTML shows as plain text.
 - [ ] Usable by keyboard alone, and at 375px and 1280px with no sideways scrolling.
-- [ ] A Playwright test covers success and one failure, with the API mocked.
+- [ ] A Playwright test covers success and one failure, with `/api/advice` answered by `page.route`, so it needs no server and no key.

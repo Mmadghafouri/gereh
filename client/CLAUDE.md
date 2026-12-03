@@ -34,6 +34,12 @@ client/src/
 
 Text and carpet data come from `@gereh/shared`, never written again in the client.
 
+The home page has its own header, so the inner pages share a layout in the route group `app/(pages)/` and the home page sits outside it.
+
+## Scratch pages
+
+Pages made only for checking work go under `app/dev/` and call `notFound()` when `NODE_ENV` is `production`, so they never ship. Keep them: later tasks and tests reuse them.
+
 ## Server and client components
 
 Pages are server components, so their text arrives as HTML. Anything that uses a canvas, the window, pointer events or state is a client component. Keep client components small and leaf-shaped, so a whole page doesn't become client code.

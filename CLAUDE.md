@@ -38,6 +38,10 @@ These libraries are newer than your training data. Look up their current APIs wi
 3. Work on a branch named after the task folder, such as `F04-collection-and-carpet-pages`.
 4. The task is done when every item under its **Done when** has been run and seen to pass. Then tick it in `tasks/README.md`, and tick the `docs/parity.md` items it covered.
 
+## Branches
+
+Each task starts on a new branch from an up-to-date `main`, and only after the previous task has been merged. When its checks pass, push the branch and open a pull request. I review and merge it. Ask before pushing, and never commit to `main` directly.
+
 When a task changes the API or the data model, update `docs/PRD.md` in the same commit. The PRD is the only description of both.
 
 ## Matching the demo
