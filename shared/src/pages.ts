@@ -124,3 +124,36 @@ export const visitPage = {
     text: 'Note the length and width of the room, and where doors swing. Bring a photo in daylight, so the color can be matched to the light you live in.',
   },
 } as const;
+
+/** Where the home page camera looks. The first two are also the two scenes. */
+export const viewIds = ['yard', 'room', 'carpet', 'weave'] as const;
+export type ViewId = (typeof viewIds)[number];
+
+export const homePage = {
+  /** The hero's own header links. Wide screens add the four pages; phones show More instead. */
+  nav: {
+    carpets: { href: '#carpets', label: 'Carpets' },
+    visit: { href: '#visit', label: 'Visit' },
+    more: { href: '#pages', label: 'More' },
+  },
+  heading: 'Woven since the age of kings',
+  text: 'Persian carpets, knotted by hand.',
+  viewsLabel: 'View',
+  views: { yard: 'The yard', room: 'The room', carpet: 'The carpet', weave: 'The weave' },
+  loom: {
+    lines: ['Empires rose and fell around the loom.', 'The knot stayed the same.'],
+    text: 'Wool, root, leaf and patience. Each carpet takes a weaver many months, and is made to outlive the house it enters.',
+  },
+  carpets: {
+    heading: 'Four carpets',
+    caption: 'Shown to scale. Choose one to lay it down.',
+  },
+  visit: {
+    heading: 'Come and walk on one',
+    text: 'See the carpets in person. Viewings are by appointment.',
+    link: { href: '/visit', label: 'Plan a visit' },
+  },
+  pagesLabel: 'All pages',
+  /** The page list at the bottom: the visit page is "Plan a visit" here. */
+  visitPageLabel: 'Plan a visit',
+} as const satisfies { views: Record<ViewId, string> } & Record<string, unknown>;

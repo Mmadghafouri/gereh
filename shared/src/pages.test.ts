@@ -1,6 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { carePage, carpetPage, collectionPage, craftPage, townsPage, visitPage } from './index';
+import {
+  carePage,
+  carpetPage,
+  collectionPage,
+  craftPage,
+  homePage,
+  townsPage,
+  visitPage,
+} from './index';
 
 // Every text here must appear in the demo's build script word for word.
 const build = readFileSync(new URL('../../legacy/build.mjs', import.meta.url), 'utf8');
@@ -127,5 +135,37 @@ describe('visit page text', () => {
     expect(townsPage.mapNote(1000)).toBe(
       'Placed by latitude and longitude. Tabriz to Kashan is about 1000 km in a straight line.',
     );
+  });
+});
+
+describe('home page text', () => {
+  const home = readFileSync(new URL('../../legacy/site/index.html', import.meta.url), 'utf8');
+
+  it('copies the hero exactly', () => {
+    const { nav } = homePage;
+    expect(home).toContain(
+      `<a href="${nav.carpets.href}">${nav.carpets.label}</a><a href="${nav.visit.href}">${nav.visit.label}</a><a class="more" href="${nav.more.href}">${nav.more.label}</a>`,
+    );
+    expect(home).toContain(`<h1>${homePage.heading}</h1>`);
+    expect(home).toContain(`<p>${homePage.text}</p>`);
+    expect(home).toContain(`role="group" aria-label="${homePage.viewsLabel}"`);
+    for (const [id, label] of Object.entries(homePage.views)) {
+      expect(home).toContain(`data-v="${id}">${label}</button>`);
+    }
+  });
+
+  it('copies the loom, carpets, visit and page list exactly', () => {
+    const [first, second] = homePage.loom.lines;
+    expect(home).toContain(`<h2><span>${first}</span> <span>${second}</span></h2>`);
+    expect(home).toContain(`<p>${homePage.loom.text}</p>`);
+    expect(home).toContain(`<h2>${homePage.carpets.heading}</h2>`);
+    expect(home).toContain(`>${homePage.carpets.caption}</p>`);
+    const { visit } = homePage;
+    expect(home).toContain(`<h2>${visit.heading}</h2>`);
+    expect(home).toContain(
+      `<p>${visit.text}</p><a class="btn" href="visit.html">${visit.link.label}</a>`,
+    );
+    expect(home).toContain(`aria-label="${homePage.pagesLabel}"`);
+    expect(home).toContain(`href="visit.html">${homePage.visitPageLabel}</a></nav></footer>`);
   });
 });
