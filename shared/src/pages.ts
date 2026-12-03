@@ -140,6 +140,12 @@ export const homePage = {
   text: 'Persian carpets, knotted by hand.',
   viewsLabel: 'View',
   views: { yard: 'The yard', room: 'The room', carpet: 'The carpet', weave: 'The weave' },
+  /** The text alternatives of the two scenes, and of the drawn carpet shown without WebGL. */
+  scenes: {
+    yard: 'A 3D Persian courtyard with a turquoise pool. A grandmother drinks tea on a wooden takht, children play around the water, and a carpet unrolls in front of them. Use the left and right arrow keys to look around.',
+    room: 'A 3D room in a Persian house, with carved wooden columns, colored glass windows, tiled walls, mirror-work niches, brass lanterns and a samovar, where a carpet unrolls across the floor. Use the left and right arrow keys to look around.',
+    flat: 'A Persian carpet',
+  },
   loom: {
     lines: ['Empires rose and fell around the loom.', 'The knot stayed the same.'],
     text: 'Wool, root, leaf and patience. Each carpet takes a weaver many months, and is made to outlive the house it enters.',

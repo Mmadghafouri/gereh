@@ -8,7 +8,7 @@ import { makeMotifs } from './motifs';
 import type { Palette } from './palette';
 
 /** The demo's seeded random numbers (mulberry32). */
-function rng(seed: number): () => number {
+export function rng(seed: number): () => number {
   let a = seed;
   return () => {
     a |= 0;
@@ -73,6 +73,17 @@ export function fullDetail(carpet: Pick<Carpet, 'knotsAcross'>) {
  */
 export function collectionDetail(carpet: Pick<Carpet, 'knotsAcross'>) {
   return { knotsAcross: carpet.knotsAcross < 400 ? 260 : 340, pixelsPerKnot: 1 };
+}
+
+/**
+ * How the home page's rail draws a carpet, and the scenes that hang or spread the same drawings:
+ * 300 knots per meter of width, at most its full detail. The demo: Math.min(q.k,q.w*300).
+ */
+export function railDetail(carpet: Pick<Carpet, 'knotsAcross' | 'widthM'>) {
+  return {
+    knotsAcross: Math.min(carpet.knotsAcross, carpet.widthM * 300),
+    pixelsPerKnot: carpet.knotsAcross < 400 ? 2 : 1,
+  };
 }
 
 /**

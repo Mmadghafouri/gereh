@@ -154,6 +154,13 @@ describe('home page text', () => {
     }
   });
 
+  it('copies the scene text alternatives exactly', () => {
+    const { yard, room, flat } = homePage.scenes;
+    expect(home).toContain(`id="hallYard" tabindex="0" role="img" aria-label="${yard}"`);
+    expect(home).toContain(`id="hallRoom" hidden tabindex="0" role="img" aria-label="${room}"`);
+    expect(home).toContain(`n.setAttribute('aria-label','${flat}')`);
+  });
+
   it('copies the loom, carpets, visit and page list exactly', () => {
     const [first, second] = homePage.loom.lines;
     expect(home).toContain(`<h2><span>${first}</span> <span>${second}</span></h2>`);
