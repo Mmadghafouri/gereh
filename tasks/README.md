@@ -3,7 +3,7 @@
 Work in order. Each task names the ones it depends on.
 
 **Rebuild the demo**
-- [ ] [F01 Workspace setup](F01-workspace-setup/task.md)
+- [x] [F01 Workspace setup](F01-workspace-setup/task.md)
 - [ ] [F02 Design system and layout](F02-design-system/task.md)
 - [ ] [F03 Shared catalog and carpet drawing](F03-catalog-and-drawing/task.md)
 - [ ] [F04 Collection and carpet pages](F04-collection-and-carpet-pages/task.md)
