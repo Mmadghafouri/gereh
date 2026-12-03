@@ -12,16 +12,19 @@ One copy of the carpet data and page text, and the demo's carpet drawing in Type
 
 ## Build
 
-- `shared/src/catalog.ts`: each carpet's id, name, town, size in meters, default dye and knot count, plus its texts (lede, field, centre). The dyes with ids and display names. Types and Zod enums made from them.
+- `shared/src/catalog.ts`: each carpet's id, name, town, width and length in meters, default dye and knot count, plus its texts (lede, field, centre). Sizes are numbers, shown as the demo shows them ("3.0 × 2.0 m"). The dyes with ids, display names and their two colors. Types and Zod enums made from them, building on the ids F01 put in `shared/src/ids.ts`.
 - `shared/src/content.ts`: the inner page texts from `legacy/build.mjs` (towns, care tips, spills), copied exactly.
 - `client/src/lib/loom/`: `loom.js` moved to TypeScript: palettes, motifs, the four designs, borders and `knotRug`. Same numbers and same order of operations: the seeded random numbers must come out in the same sequence.
-- `components/carpet/CarpetCanvas`: draws one carpet at a given design, dye and knot count, through a shared drawing queue, with its aspect ratio set before drawing.
-- A Playwright test that draws every design in every dye with both the old `loom.js` and the new module, and checks the pixels are identical.
+- `components/carpet/CarpetCanvas`: draws one carpet at a given design, dye, knots across and pixels per knot, through a shared drawing queue, with its aspect ratio set before drawing. A canvas that unmounts before its turn is taken out of the queue.
+- Playwright, set up for the client: config, browser install, a `test:e2e` script, and a CI step. It runs against `next build` and `next start`.
+- A scratch page `/dev/loom` that draws a carpet with the new module from URL parameters. A Playwright test opens it, loads the old code into the same page with `page.addScriptTag`, giving it the path to `legacy/site/loom.js` worked out from the test file's own location, draws the same carpet with `window.Gereh.knotRug`, and compares the two canvases' pixels.
+- A scratch page `/dev/carpets` with all 16 carpets.
 
 ## Done when
 
-- [ ] The pixel test passes for all 16 combinations, at the sizes the pages use.
-- [ ] A scratch page with all 16 carpets stays scrollable while they draw, and nothing moves when they appear.
-- [ ] No carpet data or page text is written anywhere except `shared/`.
+- [ ] The pixel test passes for all 16 combinations, at every pair of knots across and pixels per knot that the demo passes to `knotRug` (search `legacy/site` for `knotRug(` to list them).
+- [ ] `/dev/carpets` stays scrollable while they draw, and nothing moves when they appear.
+- [ ] Carpet data and the repeated text lists (towns, care tips, spills) exist only in `shared/`. One-off headings and paragraphs stay in their page.
 - [ ] Typecheck passes with no `any` in `lib/loom/`.
+- [ ] The pixel test runs in CI.
 - [ ] The parity items under "Carpet drawing" are ticked.
