@@ -58,19 +58,19 @@ Copy text exactly from `legacy/build.mjs` and `legacy/home-original.html`, inclu
 
 ### 3D scenes
 
-- [ ] Yard: porch with colored-glass windows and wooden columns, side walls, wind tower, cypresses, garden beds, pomegranate trees, geraniums, a turquoise pool with fish and a fountain, two carpets hanging from the porch beam, a grandmother drinking tea on a wooden takht, three children, and the chosen carpet.
-- [ ] Room: built the first time it is opened. Brick floor with glazed insets, pointed arches, colored-glass windows with colored light on the floor, mirror mosaic, star-and-cross tiles, niches, painted cornice, carved columns, cushions in carpet weave, lit brass lanterns, a samovar with tea glasses, pomegranates in a copper bowl, and the chosen carpet.
-- [ ] "The carpet" looks down on the carpet. "The weave" moves in close. Both work in either scene.
-- [ ] The camera glides to each new view instead of jumping.
-- [ ] Drag to look around (left and right a little, up and down a little), or use the left and right arrow keys when the scene has focus. With no input, the view sways slowly, except in "The carpet".
-- [ ] Wide (over 800px) and narrow framing differ: the scene shifts right on wide screens and down on narrow ones.
-- [ ] A new carpet or dye unrolls along the floor over about 3 seconds. On first load the unroll starts part way.
-- [ ] Living details: children run round the pool, the third child shifts its legs, the grandmother turns her head, a watermelon bobs in the pool, fish swim, the fountain sprays, the water ripples, hanging carpets sway.
-- [ ] Each scene has the old text alternative, including the arrow-key hint.
-- [ ] Animation stops while the scene is off screen or the tab is hidden, and resumes after.
-- [ ] Reduced motion: the carpet appears already unrolled, nothing moves, and the camera jumps.
-- [ ] Without WebGL: a drawn carpet with a soft shadow sits where the scene was, and the view buttons are hidden.
-- [ ] Screens under 860px wide draw the carpet with fewer knots.
+- [x] Yard: porch with colored-glass windows and wooden columns, side walls, wind tower, cypresses, garden beds, pomegranate trees, geraniums, a turquoise pool with fish and a fountain, two carpets hanging from the porch beam, a grandmother drinking tea on a wooden takht, three children, and the chosen carpet.
+- [x] Room: built the first time it is opened. Brick floor with glazed insets, pointed arches, colored-glass windows with colored light on the floor, mirror mosaic, star-and-cross tiles, niches, painted cornice, carved columns, cushions in carpet weave, lit brass lanterns, a samovar with tea glasses, pomegranates in a copper bowl, and the chosen carpet.
+- [x] "The carpet" looks down on the carpet. "The weave" moves in close. Both work in either scene.
+- [x] The camera glides to each new view instead of jumping.
+- [x] Drag to look around (left and right a little, up and down a little), or use the left and right arrow keys when the scene has focus. With no input, the view sways slowly, except in "The carpet".
+- [x] Wide (over 800px) and narrow framing differ: the scene shifts right on wide screens and down on narrow ones.
+- [x] A new carpet or dye unrolls along the floor over about 3 seconds. On first load the unroll starts part way.
+- [x] Living details: children run round the pool, the third child shifts its legs, the grandmother turns her head, a watermelon bobs in the pool, fish swim, the fountain sprays, the water ripples, hanging carpets sway.
+- [x] Each scene has the old text alternative, including the arrow-key hint.
+- [x] Animation stops while the scene is off screen or the tab is hidden, and resumes after.
+- [x] Reduced motion: the carpet appears already unrolled, nothing moves, and the camera jumps.
+- [x] Without WebGL: a drawn carpet with a soft shadow sits where the scene was, and the view buttons are hidden.
+- [x] Screens under 860px wide draw the carpet with fewer knots.
 
 ### Loom section
 

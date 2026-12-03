@@ -6,15 +6,15 @@ Read `AGENTS.md` here too. Next.js writes it, and it points to the docs for the 
 
 ## Routes
 
-| Route | Page | Old file |
-|---|---|---|
-| `/` | Home: 3D scene, loom, carpets, visit | `index.html` |
-| `/collection` | All carpets in all dyes | `collection.html` |
-| `/carpets/[id]` | One carpet. `?dye=` picks the dye | `toranj.html#indigo` and the others |
-| `/craft` | The loom and how carpets are made | `craft.html` |
-| `/towns` | Map and the four towns | `towns.html` |
-| `/care` | Care and spills | `care.html` |
-| `/visit` | Visit request. Takes `?carpet=`, `?dye=`, `?suggestion=` | `visit.html` |
+| Route           | Page                                                     | Old file                            |
+| --------------- | -------------------------------------------------------- | ----------------------------------- |
+| `/`             | Home: 3D scene, loom, carpets, visit                     | `index.html`                        |
+| `/collection`   | All carpets in all dyes                                  | `collection.html`                   |
+| `/carpets/[id]` | One carpet. `?dye=` picks the dye                        | `toranj.html#indigo` and the others |
+| `/craft`        | The loom and how carpets are made                        | `craft.html`                        |
+| `/towns`        | Map and the four towns                                   | `towns.html`                        |
+| `/care`         | Care and spills                                          | `care.html`                         |
+| `/visit`        | Visit request. Takes `?carpet=`, `?dye=`, `?suggestion=` | `visit.html`                        |
 
 Carpet pages are generated at build time for the four ids, and any other id is a 404.
 
@@ -43,7 +43,7 @@ The home page has its own header, so the inner pages share a layout in the route
 
 Pages made only for checking work go under `app/dev/` and start with `devPagesOnly()` from `lib/dev-pages.ts`, so they never ship: in production they are not found, unless `GEREH_DEV_PAGES=1`, which only `playwright.config.ts` sets for the build the end-to-end tests run against. Keep them: later tasks and tests reuse them.
 
-End-to-end tests live in `client/e2e/` and run with `npm run test:e2e -w @gereh/client` against `next build` and `next start` on port 3100, in Chromium only. Timing tests go in `e2e/performance.spec.ts`: its own Playwright project, which runs after every other test, so nothing else competes for the processor while it measures.
+End-to-end tests live in `client/e2e/` and run with `npm run test:e2e -w @gereh/client` against `next build` and `next start` on port 3100, in Chromium only. Timing tests go in `e2e/performance.spec.ts`: its own Playwright project, which runs after every other test, so nothing else competes for the processor while it measures. Tests that open the home page go in `e2e/home.spec.ts` or `e2e/scenes.spec.ts`, which run in their own project, two at a time: the home page draws the 3D scene, and without a graphics card each frame takes about half a second. By default it compares each view with the demo once per width, changing dye at each step; `SCENES_FULL=1` compares every view in every dye.
 
 ## Server and client components
 
@@ -71,7 +71,9 @@ Drawing is slow, so canvases on a page go through one shared queue that draws on
 
 ## The home scene
 
-`lib/scene/` holds the yard and the room as plain Three.js, moved from the demo. Each is a function that takes a canvas and returns controls: `setCarpet(id, dye)`, `setView(view)`, `dispose()`. React never touches Three.js objects directly, and the animation loop never causes a React render.
+`lib/scene/` holds the yard and the room as plain Three.js, moved from the demo. Each is a function that takes a canvas and returns controls: `setCarpet(id, dye)`, `setView(view)`, `dispose()`. React never touches Three.js objects directly, and the animation loop never causes a React render. `yard/` and `room/` build what each scene shows; `stage.ts`, `carpet.ts`, `camera.ts` and `loop.ts` are what both share once built.
+
+`dispose()` frees the WebGL context at once, and a canvas whose context is lost can never get another. So `HeroScene` gives every build a new canvas: React's second run of effects in development builds the scene again on a fresh one.
 
 The chosen carpet, dye and view live in one context, `CarpetChoice`. The swatches, the rail, the view buttons, the advisor and the scene all read and write it.
 

@@ -29,3 +29,10 @@ This task moves code. Changes to how the scenes look belong in a later task.
 - [ ] In development, with React running effects twice, only one scene is running.
 - [ ] The script tags in the home page's HTML do not include Three.js. It loads afterwards, as its own file.
 - [ ] In Chromium started with `--disable-webgl --disable-3d-apis`, the fallback shows, the view buttons are hidden, and the rest of the page works. A Playwright test covers this.
+
+## Changes from the plan
+
+- The scenes are folders, `lib/scene/yard/` and `lib/scene/room/`, one file per part. What both share once built is in `lib/scene/`: `stage.ts` (controls and frame), `carpet.ts` (the unrolling carpet), `camera.ts` (looking around), `loop.ts`, and `kit.ts` (building blocks).
+- Each build gets a new canvas. `dispose` loses the WebGL context at once, and a canvas whose context is lost cannot get another, so React's second run of effects in development builds on a fresh one.
+- Choosing the dye or carpet already shown leaves the carpet as it is. The demo unrolled it again; parity asks only that a new carpet or dye unrolls.
+- `e2e/scenes.spec.ts` compares the scenes' pixels with the demo's, with reduced motion on so both are still. It is its own Playwright project, run two at a time: without a graphics card a frame takes about half a second. By default each width walks every view once, changing dye at every step; `SCENES_FULL=1` compares every view in every dye, which passed for this task.

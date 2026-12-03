@@ -15,14 +15,26 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
-      testIgnore: 'performance.spec.ts',
+      testIgnore: ['performance.spec.ts', 'scenes.spec.ts', 'home.spec.ts'],
+    },
+    // The home page, whose 3D scene (and the demo's) draws every frame in software without a
+    // graphics card, about half a second each. Its tests run after the rest, two at a time, so
+    // each has enough processor.
+    {
+      name: 'scenes',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: ['scenes.spec.ts', 'home.spec.ts'],
+      dependencies: ['chromium'],
+      workers: 2,
+      // Clicks wait for frames, and building the room alone takes seconds.
+      timeout: 120_000,
     },
     // Timing tests run last and alone, so other tests running at once can't slow them down.
     {
       name: 'performance',
       use: { ...devices['Desktop Chrome'] },
       testMatch: 'performance.spec.ts',
-      dependencies: ['chromium'],
+      dependencies: ['scenes'],
     },
   ],
   webServer: {
