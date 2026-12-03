@@ -9,6 +9,7 @@ export {
   railDetail,
   type CarpetShape,
 } from './knot-rug';
+export { context2d, newCanvas, type AnyCanvas } from './canvas';
 export { paletteFor, type Palette } from './palette';
 export { enqueueDraw } from './queue';
 export { drawLoom, loom, weaveCarpet } from './on-loom';

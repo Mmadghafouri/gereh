@@ -5,13 +5,15 @@ import { expect, test } from '@playwright/test';
 // Without WebGL. This test measures the page's own work while scrolling the loom. Test machines
 // have no graphics card, so the 3D scene above the loom would be drawn in software, half a second
 // a frame, and starve the page of frames: that measures the machine, not the page. A drawn
-// carpet stands in for the scene, as it does in any browser without WebGL.
+// carpet stands in for the scene, as it does in any browser without WebGL. The switches turn
+// WebGL off for the page only, so the scene's worker is kept from loading too.
 test.use({ launchOptions: { args: ['--disable-webgl', '--disable-3d-apis'] } });
 
 test.describe('scrolling performance', () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
   test('scrolling through the loom for 5 seconds runs no task over 50ms', async ({ page }) => {
+    await page.route(/turbopack-worker/, (route) => route.abort());
     await page.goto('/');
     // Bring the loom near and let every carpet on the page be drawn first: the loom's, the
     // rail's and the hero's. Drawing a carpet is page-load work, allowed to be long; scrolling

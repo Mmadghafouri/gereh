@@ -1,18 +1,19 @@
 // The room, moved from the demo's makeRoom in legacy/site/index.html: a room in a Persian house
 // where the chosen carpet unrolls across the floor.
 import * as T from 'three';
+import type { AnyCanvas } from '@/lib/loom';
 import type { Aim } from '../camera';
 import { floorCarpet } from '../carpet';
 import { renderer, sunLight } from '../kit';
-import { stage, type SceneControls, type SceneStart } from '../stage';
+import { stage, type Scene, type SceneSetup } from '../stage';
 import { columns } from './columns';
 import { roomContext } from './context';
 import { furnishings } from './furnishings';
 import { roomFloor, walls } from './walls';
 
 /** Builds the room on the canvas. Throws when WebGL is unavailable. */
-export function createRoom(cv: HTMLCanvasElement, start: SceneStart): SceneControls {
-  const r = renderer(cv);
+export function createRoom(cv: AnyCanvas, setup: SceneSetup): Scene {
+  const r = renderer(cv, setup.pixelRatio);
   const sc = new T.Scene();
   const cam = new T.PerspectiveCamera(36, 1, 0.1, 120);
   sc.background = new T.Color(0xe7e3de);
@@ -39,12 +40,11 @@ export function createRoom(cv: HTMLCanvasElement, start: SceneStart): SceneContr
   });
 
   return stage({
-    canvas: cv,
     renderer: r,
     scene: sc,
     camera: cam,
     carpet,
-    start,
+    setup,
     framing: { wideFov: 36, shiftRight: 0.18, shiftDown: 0.19 },
     sway: 0.05,
     aim(view, wide): Aim {

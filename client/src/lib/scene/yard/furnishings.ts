@@ -2,13 +2,14 @@
 // cushions, a tray with a samovar and tea glasses, and a bowl of pomegranates.
 import { carpetById } from '@gereh/shared';
 import * as T from 'three';
-import { ball, box, lathe, mat } from '../kit';
+import type { AnyCanvas } from '@/lib/loom';
+import { canvasTexture, ball, box, lathe, mat } from '../kit';
 import { railCarpet } from '../rail-carpet';
 import type { YardContext } from './context';
 
 /** A two-sided material showing a drawn carpet, its fringe cut out where the canvas is clear. */
-function rugMaterial(cv: HTMLCanvasElement) {
-  const t = new T.CanvasTexture(cv);
+function rugMaterial(cv: AnyCanvas) {
+  const t = canvasTexture(cv);
   t.encoding = T.sRGBEncoding;
   t.anisotropy = 8;
   return mat(0xffffff, { map: t, side: T.DoubleSide, alphaTest: 0.4, roughness: 1 });
