@@ -26,6 +26,9 @@ client/src/
   components/ui/       shadcn components, added with the shadcn CLI
   components/site/     header, footer, swatches, dye band, links
   components/carpet/   canvases that draw carpets
+  components/craft/    the knot drawings
+  components/towns/    the towns map
+  components/visit/    the visit form
   components/home/     hero, scene, loom section, rail, advisor
   lib/loom/            the carpet drawing code
   lib/scene/           the two Three.js scenes

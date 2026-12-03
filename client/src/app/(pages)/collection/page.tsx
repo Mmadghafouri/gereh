@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CarpetCanvas } from '@/components/carpet/carpet-canvas';
 import { DyeBand } from '@/components/site/dye-band';
+import { PageHead } from '@/components/site/page-head';
 import { collectionDetail } from '@/lib/loom';
 
 export const metadata: Metadata = { title: pageTitles.collection };
@@ -14,10 +15,7 @@ const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1
 export default function CollectionPage() {
   return (
     <>
-      <div className="wrap grid gap-[1.4rem] pt-[clamp(2rem,5vw,4rem)] pb-[clamp(2.5rem,5vw,4rem)]">
-        <h1 className="max-w-[16ch]">{collectionPage.heading}</h1>
-        <p className="max-w-[44ch] text-s2 text-soft">{collectionPage.lede}</p>
-      </div>
+      <PageHead className="wrap" heading={collectionPage.heading} lede={collectionPage.lede} />
       <div className="wrap">
         {carpets.map((carpet) => {
           const { knotsAcross, pixelsPerKnot } = collectionDetail(carpet);
