@@ -114,38 +114,38 @@ Copy text exactly from `legacy/build.mjs` and `legacy/home-original.html`, inclu
 
 ## Craft
 
-- [ ] "One knot, then the next" and its lede.
-- [ ] The loom: frame, warp threads, the Toranj woven up to the slider's row, yarn bobbins hanging above, and the row being worked. The slider starts at 42%.
-- [ ] "Row {n} of {total}, {knots} knots tied" updates with the slider.
-- [ ] The slider: 3px ink track, dye-colored thumb with stone and ink rings, 44px touch height.
-- [ ] Two knot drawings (symmetric, asymmetric) with captions and the note beneath.
-- [ ] Four dye panels in their own colors. Two across below 800px.
-- [ ] "From fleece to floor": six steps in three columns, two below 800px, one below 560px.
-- [ ] Dye band linking to the collection.
+- [x] "One knot, then the next" and its lede.
+- [x] The loom: frame, warp threads, the Toranj woven up to the slider's row, yarn bobbins hanging above, and the row being worked. The slider starts at 42%.
+- [x] "Row {n} of {total}, {knots} knots tied" updates with the slider.
+- [x] The slider: 3px ink track, dye-colored thumb with stone and ink rings, 44px touch height.
+- [x] Two knot drawings (symmetric, asymmetric) with captions and the note beneath.
+- [x] Four dye panels in their own colors. Two across below 800px.
+- [x] "From fleece to floor": six steps in three columns, two below 800px, one below 560px.
+- [x] Dye band linking to the collection.
 
 ## Towns
 
-- [ ] "Four towns" and its lede.
-- [ ] Map: latitude lines 34° to 38° N and longitude lines 46° to 53° E. Every line is labeled except 46° E. Each town placed by its real coordinates with a small drawing of its carpet and its name. Tehran as a dot. A dashed line joins Tabriz, Heriz, Qom and Kashan.
-- [ ] Under the map: the straight-line distance from Tabriz to Kashan, worked out from the coordinates.
-- [ ] One section per town: name, text, link to its carpet, and a close crop of the carpet. The crop alternates sides on wide screens.
-- [ ] Dye band linking to the craft page.
+- [x] "Four towns" and its lede.
+- [x] Map: latitude lines 34° to 38° N and longitude lines 46° to 53° E. Every line is labeled except 46° E. Each town placed by its real coordinates with a small drawing of its carpet and its name. Tehran as a dot. A dashed line joins Tabriz, Heriz, Qom and Kashan.
+- [x] Under the map: the straight-line distance from Tabriz to Kashan, worked out from the coordinates.
+- [x] One section per town: name, text, link to its carpet, and a close crop of the carpet. The crop alternates sides on wide screens.
+- [x] Dye band linking to the craft page.
 
 ## Care
 
-- [ ] "Made to outlive the house" and its lede.
-- [ ] Six tips in two columns, one below 800px.
-- [ ] Dye band: "Test first, on the back." with its text.
-- [ ] "When something spills": a six-row table. Below 560px each row becomes a stacked block and the column headings hide.
-- [ ] The closing note about steam cleaners.
+- [x] "Made to outlive the house" and its lede.
+- [x] Six tips in two columns, one below 800px.
+- [x] Dye band: "Test first, on the back." with its text.
+- [x] "When something spills": a six-row table. Below 560px each row becomes a stacked block and the column headings hide.
+- [x] The closing note about steam cleaners.
 
 ## Visit
 
-- [ ] "Come and walk on one", "Viewings by appointment.", the email.
-- [ ] Form: name, carpet (Not sure yet, or one of four), a good day and time, room size, anything else.
-- [ ] The message is written live from the fields into a text box the visitor can also edit.
-- [ ] "Copy message" copies it and confirms. If copying fails, the text is selected for manual copying.
-- [ ] The note that the page does not send email.
-- [ ] Dye band: "Measure the floor first." with its text.
+- [x] "Come and walk on one", "Viewings by appointment.", the email.
+- [x] Form: name, carpet (Not sure yet, or one of four), a good day and time, room size, anything else.
+- [x] The message is written live from the fields into a text box the visitor can also edit.
+- [x] "Copy message" copies it and confirms. If copying fails, the text is selected for manual copying.
+- [x] The note that the page does not send email.
+- [x] Dye band: "Measure the floor first." with its text.
 
 F11 replaces the copy step with real sending. Until then, match the old form.
