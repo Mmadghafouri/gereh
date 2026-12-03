@@ -11,7 +11,20 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: `http://localhost:${PORT}` },
   // Chromium only: the pixel test compares old and new code in the same engine.
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+      testIgnore: 'performance.spec.ts',
+    },
+    // Timing tests run last and alone, so other tests running at once can't slow them down.
+    {
+      name: 'performance',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: 'performance.spec.ts',
+      dependencies: ['chromium'],
+    },
+  ],
   webServer: {
     command: `npx next build && npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}`,
