@@ -11,3 +11,4 @@ export {
 export { paletteFor, type Palette } from './palette';
 export { enqueueDraw } from './queue';
 export { drawLoom, loom, weaveCarpet } from './on-loom';
+export { drawRisingLoom, weaveRisingCarpet } from './rising-loom';

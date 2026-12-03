@@ -148,6 +148,16 @@
   transition: background-size 0.3s;
 }
 
+/* Turns every transition inside off, for a change that must not fade. It sets no `content`, so
+   it creates no ::before or ::after boxes: in a grid those would take a cell and move the rest. */
+@utility no-transitions {
+  & *,
+  & *::before,
+  & *::after {
+    transition: none !important;
+  }
+}
+
 /* The shadow a drawn carpet casts on the page. */
 @utility carpet-shadow {
   filter: drop-shadow(0 12px 14px rgba(20, 20, 40, 0.26));

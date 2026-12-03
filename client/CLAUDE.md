@@ -43,7 +43,7 @@ The home page has its own header, so the inner pages share a layout in the route
 
 Pages made only for checking work go under `app/dev/` and start with `devPagesOnly()` from `lib/dev-pages.ts`, so they never ship: in production they are not found, unless `GEREH_DEV_PAGES=1`, which only `playwright.config.ts` sets for the build the end-to-end tests run against. Keep them: later tasks and tests reuse them.
 
-End-to-end tests live in `client/e2e/` and run with `npm run test:e2e -w @gereh/client` against `next build` and `next start` on port 3100, in Chromium only.
+End-to-end tests live in `client/e2e/` and run with `npm run test:e2e -w @gereh/client` against `next build` and `next start` on port 3100, in Chromium only. Timing tests go in `e2e/performance.spec.ts`: its own Playwright project, which runs after every other test, so nothing else competes for the processor while it measures.
 
 ## Server and client components
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { carpetById, type CarpetId, type DyeId } from '@gereh/shared';
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef, type CSSProperties } from 'react';
 import { enqueueDraw, knotRug, knottedSize, paletteFor } from '@/lib/loom';
 
 interface CarpetCanvasProps {
@@ -11,8 +11,10 @@ interface CarpetCanvasProps {
   knotsAcross: number;
   /** Canvas pixels per knot: 1, or more to show the pile. */
   pixelsPerKnot: number;
-  label: string;
+  /** What the carpet shows. Leave it out when the text beside it names the carpet. */
+  label?: string;
   className?: string;
+  style?: CSSProperties;
   /** Called with the canvas each time a drawing is finished. */
   onDrawn?: (canvas: HTMLCanvasElement) => void;
 }
@@ -28,6 +30,7 @@ export function CarpetCanvas({
   pixelsPerKnot,
   label,
   className,
+  style,
   onDrawn,
 }: CarpetCanvasProps) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -48,10 +51,9 @@ export function CarpetCanvas({
   return (
     <canvas
       ref={ref}
-      role="img"
-      aria-label={label}
+      {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
       className={className}
-      style={{ aspectRatio: `${width} / ${height}` }}
+      style={{ aspectRatio: `${width} / ${height}`, ...style }}
     />
   );
 }
