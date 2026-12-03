@@ -1,4 +1,5 @@
-import { notFound } from 'next/navigation';
+import { carpets } from '@gereh/shared';
+import { devPagesOnly } from '@/lib/dev-pages';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -21,7 +22,7 @@ export const metadata = { title: 'Gereh UI (dev)' };
 
 /** Scratch page: every restyled component, and the swatches recoloring a dye band. */
 export default function DevUiPage() {
-  if (process.env.NODE_ENV === 'production') notFound();
+  devPagesOnly();
 
   return (
     <DyeProvider>
@@ -54,10 +55,11 @@ export default function DevUiPage() {
           Carpet
           <NativeSelect defaultValue="">
             <NativeSelectOption value="">Not sure yet</NativeSelectOption>
-            <NativeSelectOption value="toranj">Toranj</NativeSelectOption>
-            <NativeSelectOption value="mahi">Mahi</NativeSelectOption>
-            <NativeSelectOption value="heriz">Setareh</NativeSelectOption>
-            <NativeSelectOption value="boteh">Boteh</NativeSelectOption>
+            {carpets.map((carpet) => (
+              <NativeSelectOption key={carpet.id} value={carpet.id}>
+                {carpet.name}
+              </NativeSelectOption>
+            ))}
           </NativeSelect>
         </Label>
         <Label>

@@ -35,10 +35,10 @@ Copy text exactly from `legacy/build.mjs` and `legacy/home-original.html`, inclu
 
 ## Carpet drawing
 
-- [ ] Every carpet is drawn in code, knot by knot: four designs (toranj, mahi, heriz, boteh), any of four dyes, with uneven color bands (abrash), pile texture and a fringe at each end.
-- [ ] The output is identical to the old code for the same design, dye and size.
-- [ ] Many carpets on one page are drawn one at a time, so the page stays responsive while they appear.
-- [ ] Each canvas keeps the carpet's shape before it is drawn, so nothing jumps.
+- [x] Every carpet is drawn in code, knot by knot: four designs (toranj, mahi, heriz, boteh), any of four dyes, with uneven color bands (abrash), pile texture and a fringe at each end.
+- [x] The output is identical to the old code for the same design, dye and size.
+- [x] Many carpets on one page are drawn one at a time, so the page stays responsive while they appear.
+- [x] Each canvas keeps the carpet's shape before it is drawn, so nothing jumps.
 
 ## Inner page header and footer
 

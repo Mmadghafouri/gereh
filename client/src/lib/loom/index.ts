@@ -1,0 +1,5 @@
+// The carpet drawing code, moved from legacy/site/loom.js. Its output must stay pixel-identical
+// to the demo's: e2e/loom.spec.ts checks every carpet, dye and size the demo draws.
+export { knotRug, knottedSize, type CarpetShape } from './knot-rug';
+export { paletteFor, type Palette } from './palette';
+export { enqueueDraw } from './queue';

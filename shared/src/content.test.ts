@@ -1,0 +1,73 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import {
+  carpetById,
+  carpetIds,
+  carpets,
+  careTips,
+  craftSteps,
+  dyeIds,
+  dyePanels,
+  formatSize,
+  spills,
+  towns,
+} from './index';
+
+// The demo's sources: every text here must appear in them word for word.
+const legacy = (file: string) =>
+  readFileSync(new URL(`../../legacy/${file}`, import.meta.url), 'utf8');
+const build = legacy('build.mjs');
+const loom = legacy('site/loom.js');
+const siteJs = legacy('site/site.js');
+
+describe('catalog', () => {
+  it('lists every carpet id once, in order', () => {
+    expect(carpets.map((carpet) => carpet.id)).toEqual([...carpetIds]);
+  });
+
+  it.each(carpets)('$id matches the demo', (carpet) => {
+    // loom.js: {n:'Toranj',d:'toranj',p:'madder',w:2,h:3,town:'Kashan',k:860}
+    expect(loom).toContain(
+      `{n:'${carpet.name}',d:'${carpet.id}',p:'${carpet.defaultDye}',w:${carpet.widthM},h:${carpet.lengthM},town:'${carpet.town}',k:${carpet.knotsAcross}}`,
+    );
+    // build.mjs: size string, lede, field and centre texts
+    expect(build).toContain(
+      `${carpet.id}:{n:'${carpet.name}',town:'${carpet.town}',size:'${formatSize(carpet)}',dye:'${carpet.defaultDye}',`,
+    );
+    for (const text of [carpet.lede, carpet.field, carpet.centre])
+      expect(build).toContain(`'${text}'`);
+  });
+
+  it('formats sizes as length × width', () => {
+    expect(formatSize(carpetById('toranj'))).toBe('3.0 × 2.0 m');
+    expect(formatSize(carpetById('boteh'))).toBe('1.5 × 1.0 m');
+  });
+});
+
+describe('content', () => {
+  it('copies the towns exactly', () => {
+    for (const t of towns) {
+      const { x, y, size } = t.crop;
+      const crop = [x, y, size].map((n) => String(n).replace(/^0/, '')).join(' ');
+      expect(build).toContain(`['${t.carpetId}','${t.name}','${t.text}','${crop}']`);
+      expect(siteJs).toContain(`['${t.name}',${t.lat},${t.lon},'${t.carpetId}']`);
+    }
+  });
+
+  it('copies the care tips and spills exactly, in order', () => {
+    const list = (items: readonly { title: string; text: string }[]) =>
+      `[${items.map((i) => `['${i.title}','${i.text}']`).join(',')}]`;
+    expect(build).toContain(`const CARE=${list(careTips)};`);
+    expect(build).toContain(`const SPILL=${list(spills)};`);
+  });
+
+  it('copies the craft steps and dye panels exactly', () => {
+    for (const step of craftSteps) {
+      expect(build).toContain(`<div><h3>${step.title}</h3><p class="soft">${step.text}</p></div>`);
+    }
+    expect(dyePanels.map((panel) => panel.dyeId)).toEqual([...dyeIds]);
+    for (const panel of dyePanels) {
+      expect(build).toContain(`<h3>${panel.title}</h3><p>${panel.text}</p>`);
+    }
+  });
+});

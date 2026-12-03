@@ -38,7 +38,9 @@ The home page has its own header, so the inner pages share a layout in the route
 
 ## Scratch pages
 
-Pages made only for checking work go under `app/dev/` and call `notFound()` when `NODE_ENV` is `production`, so they never ship. Keep them: later tasks and tests reuse them.
+Pages made only for checking work go under `app/dev/` and start with `devPagesOnly()` from `lib/dev-pages.ts`, so they never ship: in production they are not found, unless `GEREH_DEV_PAGES=1`, which only `playwright.config.ts` sets for the build the end-to-end tests run against. Keep them: later tasks and tests reuse them.
+
+End-to-end tests live in `client/e2e/` and run with `npm run test:e2e -w @gereh/client` against `next build` and `next start` on port 3100, in Chromium only.
 
 ## Server and client components
 
@@ -62,7 +64,7 @@ The 3D scene loads with `next/dynamic` and `ssr: false`, called from inside a cl
 
 `lib/loom/` is the demo's drawing code (designs, palettes, `knotRug`) in TypeScript. It has exactly one copy. Its output must stay pixel-identical to `legacy/site/loom.js`, and a test checks this.
 
-Drawing is slow, so canvases on a page go through one shared queue that draws one carpet at a time. Set each canvas's aspect ratio before it is drawn, so the page doesn't shift.
+Drawing is slow, so canvases on a page go through one shared queue that draws one carpet at a time. Set each canvas's aspect ratio before it is drawn, so the page doesn't shift. `CarpetCanvas` does both: it takes the carpet, dye, knots across and pixels per knot, and gets its exact shape from `knottedSize`. A large carpet still holds the main thread for up to about 0.3s, as in the demo.
 
 ## The home scene
 
