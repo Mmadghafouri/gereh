@@ -38,3 +38,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+      # End-to-end tests against a production build, in Chromium only.
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -w @gereh/client
