@@ -147,3 +147,8 @@
     no-repeat;
   transition: background-size 0.3s;
 }
+
+/* The shadow a drawn carpet casts on the page. */
+@utility carpet-shadow {
+  filter: drop-shadow(0 12px 14px rgba(20, 20, 40, 0.26));
+}
