@@ -49,6 +49,9 @@ export const towns: readonly TownEntry[] = [
   },
 ];
 
+/** Tehran, shown on the towns map as a dot for orientation. */
+export const tehran = { name: 'Tehran', lat: 35.69, lon: 51.39 } as const;
+
 export interface TitledText {
   title: string;
   text: string;

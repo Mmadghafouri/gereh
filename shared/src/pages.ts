@@ -37,3 +37,90 @@ export const carpetPage = {
   },
   collectionLink: 'The collection',
 } as const;
+
+const count = (n: number) => n.toLocaleString('en-US');
+
+export const craftPage = {
+  heading: 'One knot, then the next',
+  lede: 'A pile carpet grows from the bottom of the loom upward, one row of knots at a time. Move the slider to weave this one.',
+  weaveLabel: 'Weave the carpet',
+  loomLabel: 'A carpet on the loom, partly woven, with warp threads above it',
+  /** The slider's label, worked out as the demo does, with thousands separators. */
+  rowCount: (row: number, rows: number, knots: number) =>
+    `Row ${count(row)} of ${count(rows)}, ${count(knots)} knots tied`,
+  knotsHeading: 'Two ways to tie it',
+  knots: {
+    symmetric: {
+      title: 'Symmetric',
+      label: 'Symmetric knot, seen from the end of the warps',
+      text: 'The yarn crosses over both warps and its two ends come up together between them. Also called the Turkish knot. It is usual in Tabriz and Heriz.',
+    },
+    asymmetric: {
+      title: 'Asymmetric',
+      label: 'Asymmetric knot, seen from the end of the warps',
+      text: 'The yarn goes right around one warp and only behind its neighbor. Also called the Persian knot. It is usual in Kashan and Qom.',
+    },
+  },
+  knotsNote:
+    'Both drawings look along the warps, which show as pale circles. The pile is at the top.',
+  dyesLabel: 'Dyes',
+  stepsHeading: 'From fleece to floor',
+  band: {
+    heading: 'Wool, root, leaf and patience.',
+    text: 'See what they become.',
+    link: { href: '/collection', label: 'The collection' },
+  },
+} as const;
+
+export const townsPage = {
+  heading: 'Four towns',
+  lede: 'Persian designs carry the names of the places that made them known.',
+  mapLabel: 'Tabriz and Heriz lie in the northwest of Iran. Qom and Kashan lie south of Tehran.',
+  /** The note under the map, with the distance rounded to tens of kilometers. */
+  mapNote: (km: number) =>
+    `Placed by latitude and longitude. Tabriz to Kashan is about ${km} km in a straight line.`,
+  seeCarpet: (name: string) => `See ${name}`,
+  cropLabel: (name: string) => `Detail of the ${name} carpet`,
+  band: {
+    heading: 'The knot stayed the same.',
+    text: 'How a carpet is made, row by row.',
+    link: { href: '/craft', label: 'The craft' },
+  },
+} as const;
+
+export const carePage = {
+  heading: 'Made to outlive the house',
+  lede: 'A hand-knotted carpet asks for little, as long as it gets it regularly.',
+  band: {
+    heading: 'Test first, on the back.',
+    text: 'Press a damp white cloth on a hidden corner. If any color comes off, stop and take the carpet to a washer.',
+  },
+  spillsHeading: 'When something spills',
+  columns: { spill: 'Spill', todo: 'What to do' },
+  note: 'Avoid steam cleaners, bleach and strong detergents. For a full wash, use someone who washes hand-knotted wool carpets.',
+} as const;
+
+export const visitPage = {
+  heading: 'Come and walk on one',
+  lede: 'Viewings by appointment.',
+  formHeading: 'Write to us',
+  fields: {
+    name: 'Your name',
+    carpet: 'Carpet',
+    when: 'A good day and time',
+    room: 'Room size',
+    note: 'Anything else',
+    message: 'Your message',
+  },
+  placeholders: { when: 'Thursday afternoon', room: '4 by 5 meters' },
+  notSure: 'Not sure yet',
+  carpetOption: (name: string, town: string) => `${name}, ${town}`,
+  copy: 'Copy message',
+  noEmail: 'This page does not send email. Copy the message and send it to the address above.',
+  copied: 'Copied. Paste it into an email to the address on this page.',
+  copyFailed: 'Select the text above and copy it.',
+  band: {
+    heading: 'Measure the floor first.',
+    text: 'Note the length and width of the room, and where doors swing. Bring a photo in daylight, so the color can be matched to the light you live in.',
+  },
+} as const;
