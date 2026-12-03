@@ -10,3 +10,4 @@ export {
 } from './knot-rug';
 export { paletteFor, type Palette } from './palette';
 export { enqueueDraw } from './queue';
+export { drawLoom, loom, weaveCarpet } from './on-loom';

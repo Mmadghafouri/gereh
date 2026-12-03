@@ -19,9 +19,9 @@ The "Craft", "Towns", "Care" and "Visit" sections of `docs/parity.md`, and the m
 
 ## Done when
 
-- [ ] Each page matches its legacy page side by side at 375px and 1280px.
-- [ ] Dragging the slider redraws the loom smoothly, and the slider works with arrow keys.
-- [ ] The map places every town where the demo does, and the distance note shows the same number.
-- [ ] For the same answers, the composed message is character for character the demo's.
-- [ ] The visit message updates as each field is typed, and copying works. With copying blocked, the text is selected instead.
-- [ ] The parity items for these pages are ticked.
+- [x] Each page matches its legacy page side by side at 375px and 1280px.
+- [x] Dragging the slider redraws the loom smoothly, and the slider works with arrow keys.
+- [x] The map places every town where the demo does, and the distance note shows the same number.
+- [x] For the same answers, the composed message is character for character the demo's.
+- [x] The visit message updates as each field is typed, and copying works. With copying blocked, the text is selected instead.
+- [x] The parity items for these pages are ticked.
