@@ -14,11 +14,11 @@ Copy text exactly from `legacy/build.mjs` and `legacy/home-original.html`, inclu
 - [x] Content width 1200px, side padding 24px (more where the device has safe-area insets).
 - [x] Links in navs grow a 1px underline on hover. The `link` style always shows it.
 - [x] Focus ring: 2px solid current color, 4px offset.
-- [x] Square corners on buttons, fields and panels. Only the dye chips, the slider thumb and the magnifier are round. (F02 checked all but the magnifier, which F04 builds.) Buttons are at least 48px tall, swatches 44px.
+- [x] Square corners on buttons, fields and panels. Only the dye chips, the slider thumb and the magnifier are round. Buttons are at least 48px tall, swatches 44px.
 - [x] Smooth scrolling to anchors.
 - [x] Reduced motion: no smooth scroll, no transitions.
 - [ ] No sideways scrolling at any width.
-- [ ] Page titles: `Gereh Carpets` for home, `Gereh Collection`, `Gereh Craft`, `Gereh Towns`, `Gereh Care`, `Gereh Visit`, and `Gereh {name}` for a carpet. (F02 set home and the five inner pages; F04 ticks this with the carpet pages.)
+- [x] Page titles: `Gereh Carpets` for home, `Gereh Collection`, `Gereh Craft`, `Gereh Towns`, `Gereh Care`, `Gereh Visit`, and `Gereh {name}` for a carpet.
 
 ## Dyes
 
@@ -96,21 +96,21 @@ Copy text exactly from `legacy/build.mjs` and `legacy/home-original.html`, inclu
 
 ## Collection
 
-- [ ] "Four designs, four dyes" and its lede.
-- [ ] One row per carpet: name, "{town}, {size}", a "See {name}" link, and the carpet in all four dyes. Each one links to that carpet in that dye, and lifts on hover.
-- [ ] Four across, two across below 560px. Rows stack below 800px.
-- [ ] Dye band: "A carpet is best judged underfoot.", "Viewings are by appointment.", link to the visit page.
+- [x] "Four designs, four dyes" and its lede.
+- [x] One row per carpet: name, "{town}, {size}", a "See {name}" link, and the carpet in all four dyes. Each one links to that carpet in that dye, and lifts on hover.
+- [x] Four across, two across below 560px. Rows stack below 800px.
+- [x] Dye band: "A carpet is best judged underfoot.", "Viewings are by appointment.", link to the visit page.
 
 ## Carpet page (four of them)
 
-- [ ] The large carpet. Moving over it, or tapping it, shows a round 190px magnifier with the knots, which hides when the pointer leaves.
-- [ ] Name, lede, swatches. The dye comes from the address and changes the whole page's dye color. Choosing a dye updates the address without adding history.
-- [ ] Facts: Design (town), Size, Knots drawn ("{across} across, {down} down, {total} in all", with thousands separators).
-- [ ] "Move over the carpet, or tap it, to look at the knots." and an "Arrange a visit" link.
-- [ ] The text column stays in view while scrolling on wide screens.
-- [ ] Up close: border, field and center crops of the carpet, with their captions. They follow the dye.
-- [ ] "In a room of 4 by 5 meters": the carpet to scale on a plank floor inside a room outline, labeled 4 m and 5 m.
-- [ ] Links to the previous carpet, the collection and the next carpet, in a loop.
+- [x] The large carpet. Moving over it, or tapping it, shows a round 190px magnifier with the knots, which hides when the pointer leaves.
+- [x] Name, lede, swatches. The dye comes from the address and changes the whole page's dye color. Choosing a dye updates the address without adding history.
+- [x] Facts: Design (town), Size, Knots drawn ("{across} across, {down} down, {total} in all", with thousands separators).
+- [x] "Move over the carpet, or tap it, to look at the knots." and an "Arrange a visit" link.
+- [x] The text column stays in view while scrolling on wide screens.
+- [x] Up close: border, field and center crops of the carpet, with their captions. They follow the dye.
+- [x] "In a room of 4 by 5 meters": the carpet to scale on a plank floor inside a room outline, labeled 4 m and 5 m.
+- [x] Links to the previous carpet, the collection and the next carpet, in a loop.
 
 ## Craft
 
