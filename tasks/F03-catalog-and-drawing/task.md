@@ -26,5 +26,5 @@ One copy of the carpet data and page text, and the demo's carpet drawing in Type
 - [x] `/dev/carpets` stays scrollable while they draw, and nothing moves when they appear.
 - [x] Carpet data and the repeated text lists (towns, care tips, spills) exist only in `shared/`. One-off headings and paragraphs stay in their page.
 - [x] Typecheck passes with no `any` in `lib/loom/`.
-- [ ] The pixel test runs in CI.
+- [x] The pixel test runs in CI.
 - [x] The parity items under "Carpet drawing" are ticked.
