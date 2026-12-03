@@ -24,7 +24,7 @@ Use the versions in the root `CLAUDE.md`. Look up current setup steps with conte
 - [ ] `npm install` then `npm run dev` starts both, and `http://localhost:3000` shows the Next.js starter page.
 - [ ] `http://localhost:3000/api/health` returns `{ "ok": true }` through the rewrite. With MongoDB stopped it returns 503.
 - [ ] `/api/nothing` returns the JSON 404.
-- [ ] A request through the rewrite reaches Express with `X-Forwarded-For` set, and `req.ip` is the browser's address with `TRUST_PROXY=1`.
+- [ ] What Express receives through the rewrite is measured and written in `server/CLAUDE.md`, and the default `TRUST_PROXY` stops a visitor from choosing their IP by sending `X-Forwarded-For`.
 - [ ] A missing required server env variable stops the start with a message naming it.
 - [ ] `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` all pass from the root.
 - [ ] The built server starts with `node dist/index.js` and answers `/api/health`.

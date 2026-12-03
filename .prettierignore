@@ -1,0 +1,9 @@
+legacy/
+archive/
+**/dist/
+**/.next/
+**/coverage/
+package-lock.json
+client/next-env.d.ts
+# Docs and task files are written by hand; keep their tables as they are.
+**/*.md

@@ -2,6 +2,8 @@
 
 The Gereh website: Next.js App Router, React, TypeScript, Tailwind CSS and shadcn/ui. Runs on port 3000.
 
+Read `AGENTS.md` here too. Next.js writes it, and it points to the docs for the installed version in `node_modules/next/dist/docs/` (in this monorepo, the root `node_modules`). Cache Components and the React Compiler are off.
+
 ## Routes
 
 | Route | Page | Old file |

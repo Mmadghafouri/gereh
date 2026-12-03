@@ -58,7 +58,7 @@ All under `/api`. JSON in and out.
 
 `GET /stats` returns `{ advice, up, down, opened, visits, visitsFromAdvice }`.
 
-Error codes: `invalid_input` 400, `unauthorized` 401, `not_found` 404, `rate_limited` 429, `advisor_declined` 422, `advisor_unavailable` 503, `daily_limit` 503.
+Error codes: `invalid_input` 400, `unauthorized` 401, `not_found` 404, `rate_limited` 429, `advisor_declined` 422, `advisor_unavailable` 503, `daily_limit` 503, `internal` 500. A malformed body, or one over 10kb, is `invalid_input` (413 for the size). Every error body is `{ "error": { "code", "message" } }`. `GET /health` is the exception: it answers 503 with `{ ok: false }`.
 
 ## Data
 
