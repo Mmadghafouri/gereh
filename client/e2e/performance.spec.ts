@@ -2,13 +2,20 @@
 // so no other test competes for the processor while it records.
 import { expect, test } from '@playwright/test';
 
+// Without WebGL. This test measures the page's own work while scrolling the loom. Test machines
+// have no graphics card, so the 3D scene above the loom would be drawn in software, half a second
+// a frame, and starve the page of frames: that measures the machine, not the page. A drawn
+// carpet stands in for the scene, as it does in any browser without WebGL.
+test.use({ launchOptions: { args: ['--disable-webgl', '--disable-3d-apis'] } });
+
 test.describe('scrolling performance', () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
   test('scrolling through the loom for 5 seconds runs no task over 50ms', async ({ page }) => {
     await page.goto('/');
-    // Bring the loom near and let every carpet on the page be drawn first: the loom's and the
-    // rail's. Drawing a carpet is page-load work, allowed to be long; scrolling is not.
+    // Bring the loom near and let every carpet on the page be drawn first: the loom's, the
+    // rail's and the hero's. Drawing a carpet is page-load work, allowed to be long; scrolling
+    // is not.
     await page.evaluate(() => {
       document.documentElement.style.scrollBehavior = 'auto';
       scrollTo(0, document.getElementById('loom')!.offsetTop - 600);
@@ -24,10 +31,10 @@ test.describe('scrolling performance', () => {
           copy.drawImage(c, c.width / 2, c.height - 4, 1, 1, 0, 0, 1, 1);
           const [r] = copy.getImageData(0, 0, 1, 1).data;
           // A canvas not yet drawn keeps the default size, 300 by 150.
-          const railDrawn = [
-            ...document.querySelectorAll<HTMLCanvasElement>('#carpets canvas'),
+          const carpetsDrawn = [
+            ...document.querySelectorAll<HTMLCanvasElement>('#carpets canvas, #top canvas'),
           ].every((rail) => rail.height !== 150);
-          return r !== 0xd8 && railDrawn;
+          return r !== 0xd8 && carpetsDrawn && document.querySelector('#top canvas') !== null;
         }),
       )
       .toBe(true);

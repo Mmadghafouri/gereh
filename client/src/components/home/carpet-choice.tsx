@@ -13,6 +13,11 @@ interface CarpetChoiceState {
   view: ViewId;
   /** The scene last opened: the yard or the room. */
   scene: SceneId;
+  /**
+   * False once a scene could not start for want of WebGL: the hero then shows a drawn carpet,
+   * and the view buttons are hidden.
+   */
+  webgl: boolean;
   setDye: (dye: DyeId) => void;
   setView: (view: ViewId) => void;
   /**
@@ -20,6 +25,7 @@ interface CarpetChoiceState {
    * from The carpet or The weave.
    */
   chooseCarpet: (carpet: CarpetId) => void;
+  reportNoWebgl: () => void;
 }
 
 const CarpetChoiceContext = createContext<CarpetChoiceState | null>(null);
@@ -37,6 +43,7 @@ export function CarpetChoiceProvider({ children }: { children: ReactNode }) {
     dye: 'madder' as DyeId,
     view: 'yard' as ViewId,
     scene: 'yard' as SceneId,
+    webgl: true,
   });
 
   const value = useMemo<CarpetChoiceState>(
@@ -46,6 +53,7 @@ export function CarpetChoiceProvider({ children }: { children: ReactNode }) {
       setView: (view) => setState((s) => ({ ...s, view, scene: isScene(view) ? view : s.scene })),
       chooseCarpet: (carpet) =>
         setState((s) => ({ ...s, carpet, dye: carpetById(carpet).defaultDye, view: s.scene })),
+      reportNoWebgl: () => setState((s) => ({ ...s, webgl: false })),
     }),
     [state],
   );

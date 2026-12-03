@@ -1,15 +1,10 @@
 'use client';
 
-import { carpets, formatSize, type Carpet } from '@gereh/shared';
+import { carpets, formatSize } from '@gereh/shared';
 import type { CSSProperties } from 'react';
 import { CarpetCanvas } from '@/components/carpet/carpet-canvas';
+import { railDetail } from '@/lib/loom';
 import { useCarpetChoice } from './carpet-choice';
-
-/** Knots across a rail carpet: 300 per meter of width, at most its full detail. The demo's. */
-const railDetail = (carpet: Carpet) => ({
-  knotsAcross: Math.min(carpet.knotsAcross, carpet.widthM * 300),
-  pixelsPerKnot: carpet.knotsAcross < 400 ? 2 : 1,
-});
 
 /**
  * The four carpets drawn to scale with each other, in their default dyes. Choosing one lays it

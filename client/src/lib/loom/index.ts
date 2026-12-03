@@ -6,9 +6,12 @@ export {
   knotGrid,
   knotRug,
   knottedSize,
+  railDetail,
   type CarpetShape,
 } from './knot-rug';
 export { paletteFor, type Palette } from './palette';
 export { enqueueDraw } from './queue';
 export { drawLoom, loom, weaveCarpet } from './on-loom';
 export { drawRisingLoom, weaveRisingCarpet } from './rising-loom';
+export { rng } from './knot-rug';
+export { disc, makeMotifs, TAU } from './motifs';
