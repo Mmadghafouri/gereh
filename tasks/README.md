@@ -8,7 +8,7 @@ Work in order. Each task names the ones it depends on.
 - [x] [F03 Shared catalog and carpet drawing](F03-catalog-and-drawing/task.md)
 - [x] [F04 Collection and carpet pages](F04-collection-and-carpet-pages/task.md)
 - [x] [F05 Craft, towns, care and visit pages](F05-craft-towns-care-visit/task.md)
-- [ ] [F06 Home page](F06-home-page/task.md)
+- [x] [F06 Home page](F06-home-page/task.md)
 - [ ] [F07 Home 3D scenes](F07-home-3d-scenes/task.md)
 
 **Add the product**

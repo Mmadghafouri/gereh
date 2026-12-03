@@ -20,9 +20,9 @@ The "Home" section of `docs/parity.md`, except "3D scenes". `legacy/site/index.h
 
 ## Done when
 
-- [ ] The page matches the legacy home page side by side at 375px and 1280px, apart from the scene.
-- [ ] Scrolling through the loom section weaves the carpet as the demo does, in every dye.
-- [ ] With reduced motion on, the loom section is not sticky and the carpet is fully woven.
-- [ ] Choosing a carpet in the rail updates the swatches and the view buttons, and scrolls up.
-- [ ] After the loom's carpet is first drawn, a 5-second performance recording of scrolling through the loom section shows no task longer than 50ms.
-- [ ] The home parity items outside "3D scenes" are ticked.
+- [x] The page matches the legacy home page side by side at 375px and 1280px, apart from the scene.
+- [x] Scrolling through the loom section weaves the carpet as the demo does, in every dye.
+- [x] With reduced motion on, the loom section is not sticky and the carpet is fully woven.
+- [x] Choosing a carpet in the rail updates the swatches and the view buttons, and scrolls up.
+- [x] After the loom's carpet is first drawn, a 5-second performance recording of scrolling through the loom section shows no task longer than 50ms.
+- [x] The home parity items outside "3D scenes" are ticked.

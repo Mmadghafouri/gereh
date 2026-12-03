@@ -51,10 +51,10 @@ Copy text exactly from `legacy/build.mjs` and `legacy/home-original.html`, inclu
 ### Hero
 
 - [ ] Full-width 3D scene behind the text. Height `clamp(600px, 92vh, 860px)`, and 880px below 800px.
-- [ ] A pale veil keeps the text readable: from the left on wide screens, from the top on narrow ones.
-- [ ] Header: brand "Gereh" (to the top), Carpets and Visit (to their sections). Wide screens add Collection, Craft, Towns, Care. Below 800px those four are replaced by More, which jumps to the page list at the bottom.
-- [ ] "Woven since the age of kings", then "Persian carpets, knotted by hand.", then the swatch row.
-- [ ] View buttons: The yard, The room, The carpet, The weave. The chosen one is ink and underlined, the others soft.
+- [x] A pale veil keeps the text readable: from the left on wide screens, from the top on narrow ones.
+- [x] Header: brand "Gereh" (to the top), Carpets and Visit (to their sections). Wide screens add Collection, Craft, Towns, Care. Below 800px those four are replaced by More, which jumps to the page list at the bottom.
+- [x] "Woven since the age of kings", then "Persian carpets, knotted by hand.", then the swatch row.
+- [x] View buttons: The yard, The room, The carpet, The weave. The chosen one is ink and underlined, the others soft.
 
 ### 3D scenes
 
@@ -74,25 +74,25 @@ Copy text exactly from `legacy/build.mjs` and `legacy/home-original.html`, inclu
 
 ### Loom section
 
-- [ ] A tall section (210vh) whose content stays fixed while you scroll through it.
-- [ ] Warp threads fill the background. The Toranj, in the chosen dye, rises from the bottom as you scroll, with a pale line at the top of the woven part.
-- [ ] Text, centered, on a soft glow: "Empires rose and fell around the loom." and "The knot stayed the same." on separate lines, then the paragraph.
-- [ ] The carpet is drawn only when the section comes near the screen.
-- [ ] Reduced motion: normal height, nothing fixed, carpet fully woven.
+- [x] A tall section (210vh) whose content stays fixed while you scroll through it.
+- [x] Warp threads fill the background. The Toranj, in the chosen dye, rises from the bottom as you scroll, with a pale line at the top of the woven part.
+- [x] Text, centered, on a soft glow: "Empires rose and fell around the loom." and "The knot stayed the same." on separate lines, then the paragraph.
+- [x] The carpet is drawn only when the section comes near the screen.
+- [x] Reduced motion: normal height, nothing fixed, carpet fully woven.
 
 ### Four carpets
 
-- [ ] Heading "Four carpets". The four carpets drawn to scale with each other, in their default dyes, in one row (two columns below 800px).
-- [ ] Each shows its name, then "{town}, {length} × {width} m".
-- [ ] Hover lifts the carpet 6px.
-- [ ] Choosing one puts it in the scene in its default dye, returns to the current scene's own view (The yard or The room, even from The carpet or The weave), and scrolls back to the top.
-- [ ] Caption "Shown to scale. Choose one to lay it down."
+- [x] Heading "Four carpets". The four carpets drawn to scale with each other, in their default dyes, in one row (two columns below 800px).
+- [x] Each shows its name, then "{town}, {length} × {width} m".
+- [x] Hover lifts the carpet 6px.
+- [x] Choosing one puts it in the scene in its default dye, returns to the current scene's own view (The yard or The room, even from The carpet or The weave), and scrolls back to the top.
+- [x] Caption "Shown to scale. Choose one to lay it down."
 
 ### Visit section and page list
 
-- [ ] "Come and walk on one", then "See the carpets in person. Viewings are by appointment.", the Plan a visit button (dye colored, ink on hover) linking to the visit page, and the email.
-- [ ] The design demo note.
-- [ ] Page list footer: Collection, Craft, Towns, Care, Plan a visit.
+- [x] "Come and walk on one", then "See the carpets in person. Viewings are by appointment.", the Plan a visit button (dye colored, ink on hover) linking to the visit page, and the email.
+- [x] The design demo note.
+- [x] Page list footer: Collection, Craft, Towns, Care, Plan a visit.
 
 ## Collection
 
