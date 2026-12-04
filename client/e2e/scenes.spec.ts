@@ -16,7 +16,12 @@ const STEPS = [
   ['room', 'weave'],
 ] as const;
 
-type Step = { dye: Dye; view: (typeof STEPS)[number][1]; label: string };
+type Step = {
+  dye: Dye;
+  scene: (typeof STEPS)[number][0];
+  view: (typeof STEPS)[number][1];
+  label: string;
+};
 
 /**
  * What to compare. Every frame is drawn in software without a graphics card, about half a second
@@ -25,20 +30,20 @@ type Step = { dye: Dye; view: (typeof STEPS)[number][1]; label: string };
  */
 const plan: Step[][] = process.env.SCENES_FULL
   ? dyes.map((dye) =>
-      STEPS.map(([scene, view]) => ({ dye, view, label: `${scene}, ${view}, ${dye.id}` })),
+      STEPS.map(([scene, view]) => ({ dye, scene, view, label: `${scene}, ${view}, ${dye.id}` })),
     )
   : [
       STEPS.map(([scene, view], i) => {
         const dye = dyes[i % dyes.length]!;
-        return { dye, view, label: `${scene}, ${view}, ${dye.id}` };
+        return { dye, scene, view, label: `${scene}, ${view}, ${dye.id}` };
       }),
     ];
 
 /**
- * The scene's next frame, read from its canvas. The read runs in the animation frame just after
- * the scene's own, while the drawing is still in the canvas: the scenes do not keep it after.
+ * The demo's scene's next frame, read from its canvas. The read runs in the animation frame just
+ * after the scene's own, while the drawing is still in the canvas: the scenes do not keep it.
  */
-function nextSceneFrame(page: Page) {
+function nextLegacyFrame(page: Page) {
   return page.evaluate(
     () =>
       new Promise<string>((resolve) =>
@@ -54,6 +59,41 @@ function nextSceneFrame(page: Page) {
   );
 }
 
+/**
+ * The scene on screen's next frame, from the hook the test build adds: the scene may draw in a
+ * worker, whose canvas the page cannot read.
+ */
+function nextSceneFrame(page: Page) {
+  return page.evaluate(() =>
+    (window as unknown as { gerehSceneFrame: () => Promise<string> }).gerehSceneFrame(),
+  );
+}
+
+/** The scene shown, once it has drawn. */
+const shownScene = (page: Page) => page.locator('#top canvas').locator('visible=true');
+
+/**
+ * Makes the page run its scenes on the main thread, as in a browser that cannot hand a canvas
+ * to a worker.
+ */
+function withoutWorkerCanvas() {
+  delete (HTMLCanvasElement.prototype as Partial<HTMLCanvasElement>).transferControlToOffscreen;
+  // Such browsers have no OffscreenCanvas at all: carpets are drawn on the page too.
+  delete (window as Partial<typeof window>).OffscreenCanvas;
+}
+
+/**
+ * The share of pixels that may differ from the demo. In workers, carpets are drawn in a worker,
+ * where Chrome draws motif edges slightly differently (e2e/loom.spec.ts checks those drawings
+ * against the demo's own drawn in a worker). The weave view fills the screen with carpet, so up
+ * to 1% may differ there; every other view, and every view on the page, keeps 0.5%.
+ */
+const limit = (path: 'worker' | 'page', view: Step['view']) =>
+  path === 'worker' && view === 'weave' ? 0.01 : 0.005;
+
+/** Where the scenes run: in workers, as in current browsers, or on the page. */
+const PATHS = ['worker', 'page'] as const;
+
 /** Presses a button at once: Playwright's checks before a click wait out several slow frames. */
 async function press(page: Page, name: string) {
   await page.getByRole('button', { name, exact: true }).evaluate((b) => (b as HTMLElement).click());
@@ -61,13 +101,21 @@ async function press(page: Page, name: string) {
 
 /** The scene at each step, as PNG data URLs. */
 async function sceneFrames(page: Page, url: string, steps: Step[]) {
+  const legacy = url === LEGACY_HOME;
   await page.goto(url);
   await expect(page.locator('#top canvas').first()).toBeVisible({ timeout: 60_000 });
   const frames: string[] = [];
-  for (const { dye, view } of steps) {
+  for (const { dye, scene, view } of steps) {
     await press(page, dye.name);
     await press(page, homePage.views[view]);
-    frames.push(await nextSceneFrame(page));
+    if (legacy) frames.push(await nextLegacyFrame(page));
+    else {
+      // A scene shows once it has drawn: wait for it, then read its next frame.
+      await expect(shownScene(page)).toHaveAttribute('aria-label', homePage.scenes[scene], {
+        timeout: 60_000,
+      });
+      frames.push(await nextSceneFrame(page));
+    }
   }
   return frames;
 }
@@ -80,7 +128,10 @@ async function difference(page: Page, a: string, b: string) {
         const img = new Image();
         img.src = src;
         await img.decode();
-        const c = new OffscreenCanvas(img.width, img.height).getContext('2d')!;
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const c = canvas.getContext('2d')!;
         c.drawImage(img, 0, 0);
         return c.getImageData(0, 0, img.width, img.height).data;
       };
@@ -101,11 +152,19 @@ async function difference(page: Page, a: string, b: string) {
 }
 
 test.describe('the 3D scenes match the demo', () => {
-  test.setTimeout(300_000);
+  // Six views at 1280px, drawn in software twice over, take about five minutes on a busy machine.
+  test.setTimeout(600_000);
 
-  for (const width of [375, 1280])
+  // Both widths in workers; on the page, the narrow one, which draws faster without a graphics card.
+  for (const [path, width] of [
+    ['worker', 375],
+    ['worker', 1280],
+    ['page', 375],
+  ] as const)
     for (const steps of plan)
-      test(`at ${width}px: ${steps.map((s) => s.label).join('; ')}`, async ({ browser }) => {
+      test(`${path}, at ${width}px: ${steps.map((s) => s.label).join('; ')}`, async ({
+        browser,
+      }) => {
         // With reduced motion nothing moves, so both pages draw the same still frames.
         const options = { viewport: { width, height: 800 }, reducedMotion: 'reduce' } as const;
         // One page at a time: each keeps the processor busy drawing. Pages opened here, and not
@@ -113,15 +172,18 @@ test.describe('the 3D scenes match the demo', () => {
         const legacy = await browser.newPage(options);
         const before = await sceneFrames(legacy, LEGACY_HOME, steps).finally(() => legacy.close());
         const rebuilt = await browser.newPage(options);
+        if (path === 'page') await rebuilt.addInitScript(withoutWorkerCanvas);
         try {
           const after = await sceneFrames(rebuilt, '/', steps);
           // Every step shows something different: frames read after the canvas was cleared
           // would all be blank, and would match each other too.
           expect(new Set(before).size).toBe(steps.length);
           expect(new Set(after).size).toBe(steps.length);
-          for (const [i, { label }] of steps.entries()) {
+          for (const [i, { label, view }] of steps.entries()) {
             const share = await difference(rebuilt, before[i]!, after[i]!);
-            expect.soft(share, `${label}: share of pixels that differ`).toBeLessThan(0.005);
+            expect
+              .soft(share, `${label}: share of pixels that differ`)
+              .toBeLessThan(limit(path, view));
           }
         } finally {
           await rebuilt.close();
@@ -129,10 +191,26 @@ test.describe('the 3D scenes match the demo', () => {
       });
 });
 
-/** Counts the WebGL contexts the page makes, and those it gives up on purpose. */
+/**
+ * Counts the WebGL contexts the page makes, and those it gives up on purpose. A scene's worker
+ * counts as one: it holds its scene's context, made when it starts and given up when it ends.
+ */
 function countWebgl() {
   const counts = { made: 0, lost: 0 };
   (window as unknown as { webgl: typeof counts }).webgl = counts;
+  const PageWorker = window.Worker;
+  window.Worker = class extends PageWorker {
+    constructor(url: string | URL, options?: WorkerOptions) {
+      super(url, options);
+      if (!options?.name?.startsWith('scene')) return;
+      counts.made++;
+      const terminate = this.terminate.bind(this);
+      this.terminate = () => {
+        counts.lost++;
+        terminate();
+      };
+    }
+  };
   const getContext = HTMLCanvasElement.prototype.getContext;
   const counted = new WeakSet<HTMLCanvasElement>();
   HTMLCanvasElement.prototype.getContext = function (
@@ -169,66 +247,69 @@ function countWebgl() {
 const webgl = (page: Page) =>
   page.evaluate(() => (window as unknown as { webgl: { made: number; lost: number } }).webgl);
 
-/** The scene shown, once it has been built. */
-const shownScene = (page: Page) => page.locator('#top canvas').locator('visible=true');
-
-test.describe('the scenes come and go with the home page', () => {
-  test.setTimeout(300_000);
-  test.use({ reducedMotion: 'reduce' });
-
-  test('each scene is built once, and both are freed on leaving', async ({ page }) => {
-    await page.addInitScript(countWebgl);
-    await page.goto('/');
-    await expect(shownScene(page)).toHaveAttribute('aria-label', homePage.scenes.yard, {
-      timeout: 60_000,
+for (const path of PATHS)
+  test.describe(`the scenes come and go with the home page, drawn in ${path === 'worker' ? 'workers' : 'the page'}`, () => {
+    test.setTimeout(300_000);
+    test.use({ reducedMotion: 'reduce' });
+    test.beforeEach(async ({ page }) => {
+      if (path === 'page') await page.addInitScript(withoutWorkerCanvas);
     });
-    const views = page.getByRole('group', { name: homePage.viewsLabel });
-    for (const view of ['room', 'yard', 'room', 'yard'] as const) {
-      await press(page, homePage.views[view]);
-      await expect(shownScene(page)).toHaveAttribute('aria-label', homePage.scenes[view], {
+
+    test('each scene is built once, and both are freed on leaving', async ({ page }) => {
+      await page.addInitScript(countWebgl);
+      await page.goto('/');
+      await expect(shownScene(page)).toHaveAttribute('aria-label', homePage.scenes.yard, {
         timeout: 60_000,
       });
-    }
-    await expect(views).toBeVisible();
-    expect(await webgl(page)).toEqual({ made: 2, lost: 0 });
+      const views = page.getByRole('group', { name: homePage.viewsLabel });
+      for (const view of ['room', 'yard', 'room', 'yard'] as const) {
+        await press(page, homePage.views[view]);
+        await expect(shownScene(page)).toHaveAttribute('aria-label', homePage.scenes[view], {
+          timeout: 60_000,
+        });
+      }
+      await expect(views).toBeVisible();
+      expect(await webgl(page)).toEqual({ made: 2, lost: 0 });
 
-    await page
-      .getByRole('navigation', { name: 'Main' })
-      .getByRole('link', { name: 'Collection' })
-      .click();
-    await expect(page).toHaveURL(/\/collection$/);
-    await expect.poll(() => webgl(page)).toEqual({ made: 2, lost: 2 });
-  });
-
-  test('fifteen trips to the collection and back leave no WebGL context behind', async ({
-    page,
-  }) => {
-    const warnings: string[] = [];
-    page.on('console', (m) => {
-      // Chrome's warning when a page holds too many, and Three.js's note when one is lost.
-      if (/too many active webgl contexts|context lost/i.test(m.text()))
-        warnings.push(`${m.type()}: ${m.text()}`);
-    });
-    await page.addInitScript(countWebgl);
-    await page.goto('/');
-    for (let trip = 0; trip < 15; trip++) {
-      await expect(shownScene(page)).toBeVisible({ timeout: 60_000 });
       await page
         .getByRole('navigation', { name: 'Main' })
         .getByRole('link', { name: 'Collection' })
         .click();
       await expect(page).toHaveURL(/\/collection$/);
-      await page.locator('header a.brand').click();
-      await expect(page).toHaveURL(/\/$/);
-    }
-    await expect(shownScene(page)).toBeVisible({ timeout: 60_000 });
-    expect(warnings).toEqual([]);
-    // One context alive: the yard now shown. Every other was given up when its page was left.
-    const { made, lost } = await webgl(page);
-    expect(made - lost).toBe(1);
-    // And the scene still draws.
-    const frame = await nextSceneFrame(page);
-    await press(page, homePage.views.carpet);
-    expect(await nextSceneFrame(page)).not.toBe(frame);
+      await expect.poll(() => webgl(page)).toEqual({ made: 2, lost: 2 });
+    });
+
+    test('fifteen trips to the collection and back leave no WebGL context behind', async ({
+      page,
+    }) => {
+      const warnings: string[] = [];
+      page.on('console', (m) => {
+        // Chrome's warning when a page holds too many, and Three.js's note when one is lost.
+        if (/too many active webgl contexts|context lost/i.test(m.text()))
+          warnings.push(`${m.type()}: ${m.text()}`);
+      });
+      await page.addInitScript(countWebgl);
+      await page.goto('/');
+      for (let trip = 0; trip < 15; trip++) {
+        await expect(shownScene(page)).toBeVisible({ timeout: 60_000 });
+        await page
+          .getByRole('navigation', { name: 'Main' })
+          .getByRole('link', { name: 'Collection' })
+          .click();
+        await expect(page).toHaveURL(/\/collection$/);
+        await page.locator('header a.brand').click();
+        await expect(page).toHaveURL(/\/$/);
+      }
+      await expect(shownScene(page)).toBeVisible({ timeout: 60_000 });
+      expect(warnings).toEqual([]);
+      // The yard now shown is alive, and the room if it was built ahead already. Every other
+      // context was given up when its page was left.
+      const { made, lost } = await webgl(page);
+      expect(made - lost).toBeGreaterThanOrEqual(1);
+      expect(made - lost).toBeLessThanOrEqual(2);
+      // And the scene still draws.
+      const frame = await nextSceneFrame(page);
+      await press(page, homePage.views.carpet);
+      expect(await nextSceneFrame(page)).not.toBe(frame);
+    });
   });
-});

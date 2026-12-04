@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
-import { drawRisingLoom, enqueueDraw, weaveRisingCarpet } from '@/lib/loom';
+import { drawRisingLoom, weaveRisingCarpet, type Drawing } from '@/lib/loom';
 import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
 import { useCarpetChoice } from './carpet-choice';
 
@@ -19,7 +19,7 @@ export function LoomSection({ children }: { children: ReactNode }) {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
-  const rugRef = useRef<HTMLCanvasElement | null>(null);
+  const rugRef = useRef<Drawing | null>(null);
   const frameRef = useRef(0);
   const [near, setNear] = useState(false);
 
@@ -62,15 +62,19 @@ export function LoomSection({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Weave the carpet once near, and again in each new dye.
+  // Weave the carpet once near, and again in each new dye. The carpet before stays until the
+  // new one arrives.
   useEffect(() => {
     if (!near) return;
-    return enqueueDraw(() => {
-      const rug = rugRef.current ?? document.createElement('canvas');
-      weaveRisingCarpet(rug, dye);
+    let current = true;
+    void weaveRisingCarpet(dye).then((rug) => {
+      if (!current) return;
       rugRef.current = rug;
       kick();
     });
+    return () => {
+      current = false;
+    };
   }, [near, dye]);
 
   // A change in reduced motion changes how far the carpet is woven.

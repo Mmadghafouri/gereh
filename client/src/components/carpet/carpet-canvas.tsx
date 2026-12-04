@@ -2,7 +2,7 @@
 
 import { carpetById, type CarpetId, type DyeId } from '@gereh/shared';
 import { useEffect, useEffectEvent, useRef, type CSSProperties } from 'react';
-import { enqueueDraw, knotRug, knottedSize, paletteFor } from '@/lib/loom';
+import { drawCarpet, knottedSize, putDrawing } from '@/lib/loom';
 
 interface CarpetCanvasProps {
   carpetId: CarpetId;
@@ -20,8 +20,9 @@ interface CarpetCanvasProps {
 }
 
 /**
- * One carpet, drawn knot by knot through the page's shared queue. The canvas has the carpet's
- * exact shape from the first paint, so nothing moves when the drawing arrives.
+ * One carpet, drawn knot by knot off the main thread where the browser allows (through the
+ * page's shared queue where it does not). The canvas has the carpet's exact shape from the first
+ * paint, so nothing moves when the drawing arrives.
  */
 export function CarpetCanvas({
   carpetId,
@@ -42,10 +43,16 @@ export function CarpetCanvas({
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    return enqueueDraw(() => {
-      knotRug(canvas, carpet, paletteFor(dye), knotsAcross, pixelsPerKnot);
+    let current = true;
+    void drawCarpet({ carpet: carpet.id, dye, knotsAcross, pixelsPerKnot }).then((drawing) => {
+      // A newer carpet or dye was asked for, or the canvas is gone: this one is not wanted.
+      if (!current) return;
+      putDrawing(canvas, drawing);
       drawn(canvas);
     });
+    return () => {
+      current = false;
+    };
   }, [carpet, dye, knotsAcross, pixelsPerKnot]);
 
   return (

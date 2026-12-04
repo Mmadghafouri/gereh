@@ -1,19 +1,22 @@
 // The building blocks both scenes share, moved from the demo's makeYard and makeRoom in
 // legacy/site/index.html. Keep every number: the scenes must look exactly as they did.
 import * as T from 'three';
-import { makeMotifs, paletteFor, rng, TAU } from '@/lib/loom';
+import { context2d, makeMotifs, newCanvas, paletteFor, rng, TAU, type AnyCanvas } from '@/lib/loom';
 
 export type Point2 = [number, number];
 type Draw = (c: CanvasRenderingContext2D, w: number, h: number) => void;
 
+/**
+ * A texture from a canvas on the page or in a worker. Three.js uploads an OffscreenCanvas as it
+ * does an element; the types of this version know only the element.
+ */
+export const canvasTexture = (cv: AnyCanvas) => new T.CanvasTexture(cv as HTMLCanvasElement);
+
 /** A canvas texture in sRGB, repeating rx by ry times when given. */
 export function tex(w: number, h: number, fn: Draw, rx?: number, ry?: number) {
-  const q = document.createElement('canvas');
-  q.width = w;
-  q.height = h;
-  const c = q.getContext('2d');
-  if (c) fn(c, w, h);
-  const t = new T.CanvasTexture(q);
+  const q = newCanvas(w, h);
+  fn(context2d(q), w, h);
+  const t = canvasTexture(q);
   t.encoding = T.sRGBEncoding;
   t.anisotropy = 8;
   if (rx) {
@@ -288,9 +291,10 @@ export function sunLight(
 }
 
 /** A WebGL renderer set up as the demo's: sRGB output, soft shadows, at most 2x pixels. */
-export function renderer(canvas: HTMLCanvasElement) {
-  const r = new T.WebGLRenderer({ canvas, antialias: true });
-  r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+export function renderer(canvas: AnyCanvas, pixelRatio: number) {
+  // Three.js takes an OffscreenCanvas as it takes an element; its types know only the element.
+  const r = new T.WebGLRenderer({ canvas: canvas as HTMLCanvasElement, antialias: true });
+  r.setPixelRatio(Math.min(pixelRatio || 1, 2));
   r.outputEncoding = T.sRGBEncoding;
   r.shadowMap.enabled = true;
   r.shadowMap.type = T.PCFSoftShadowMap;

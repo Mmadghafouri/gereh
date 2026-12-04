@@ -1,20 +1,26 @@
 // The yard, moved from the demo's makeYard in legacy/site/index.html: a Persian courtyard with
 // a porch, a garden, a pool, people, and the chosen carpet unrolling in front of them.
 import * as T from 'three';
+import type { AnyCanvas } from '@/lib/loom';
 import type { Aim } from '../camera';
 import { floorCarpet } from '../carpet';
 import { renderer, sunLight, tex } from '../kit';
-import { stage, type SceneControls, type SceneStart } from '../stage';
+import { railCarpets } from '../rail-carpet';
+import { stage, type Scene, type SceneSetup } from '../stage';
 import { porch, surroundings, yardFloor } from './buildings';
 import { yardContext } from './context';
-import { furnishings } from './furnishings';
+import { furnishings, YARD_RUGS } from './furnishings';
 import { garden } from './garden';
 import { people } from './people';
 import { pool } from './pool';
 
-/** Builds the yard on the canvas. Throws when WebGL is unavailable. */
-export function createYard(cv: HTMLCanvasElement, start: SceneStart): SceneControls {
-  const r = renderer(cv);
+/**
+ * Builds the yard on the canvas once its carpets are drawn, and draws its first frame. Fails when
+ * WebGL is unavailable.
+ */
+export async function createYard(cv: AnyCanvas, setup: SceneSetup): Promise<Scene> {
+  const r = renderer(cv, setup.pixelRatio);
+  const drawn = railCarpets(YARD_RUGS);
   const sc = new T.Scene();
   const cam = new T.PerspectiveCamera(38, 1, 0.1, 120);
   sc.background = tex(8, 256, (c, w, h) => {
@@ -37,7 +43,7 @@ export function createYard(cv: HTMLCanvasElement, start: SceneStart): SceneContr
   surroundings(yard);
   const { fruit, pot } = garden(yard);
   const water = pool(yard, pot);
-  const things = furnishings(yard, fruit);
+  const things = furnishings(yard, fruit, await drawn);
   const folk = people(yard, things.takht);
   const carpet = floorCarpet(sc, yard.add, r, {
     scale: 1.55,
@@ -48,12 +54,11 @@ export function createYard(cv: HTMLCanvasElement, start: SceneStart): SceneContr
   });
 
   return stage({
-    canvas: cv,
     renderer: r,
     scene: sc,
     camera: cam,
     carpet,
-    start,
+    setup,
     framing: { wideFov: 37, shiftRight: 0.15, shiftDown: 0.21 },
     sway: 0.04,
     aim(view, wide): Aim {

@@ -1,6 +1,6 @@
-# F10 Advisor on the home page
+# F11 Advisor on the home page
 
-**Depends on:** F07, F08
+**Depends on:** F07, F09
 
 ## Goal
 

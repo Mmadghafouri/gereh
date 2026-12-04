@@ -2,11 +2,17 @@
 // samovar with tea glasses, and pomegranates in a copper bowl.
 import * as T from 'three';
 import { TAU } from '@/lib/loom';
-import { box, lathe, mat, tex } from '../kit';
-import { railCarpet } from '../rail-carpet';
+import { canvasTexture, box, lathe, mat, tex } from '../kit';
+import type { AnyCanvas } from '@/lib/loom';
 import type { RoomContext } from './context';
 
-export function furnishings({ add, m, up }: RoomContext) {
+/** The carpets woven into the room's cushions, drawn before it is built. */
+export const ROOM_RUGS = ['boteh', 'mahi'] as const;
+
+export function furnishings(
+  { sc, add, m, up, lamps }: RoomContext,
+  drawn: Record<(typeof ROOM_RUGS)[number], AnyCanvas>,
+) {
   const brass = mat(0xb88a3e, { metalness: 0.7, roughness: 0.35 });
   const glow = new T.MeshStandardMaterial({
     color: 0xffd08a,
@@ -16,8 +22,8 @@ export function furnishings({ add, m, up }: RoomContext) {
   });
 
   // Cushions in the Boteh's and the Mahi's weave, on a termeh runner, with velvet bolsters.
-  const cm = (['boteh', 'mahi'] as const).map((id) => {
-    const t = new T.CanvasTexture(railCarpet(id));
+  const cm = ROOM_RUGS.map((id) => {
+    const t = canvasTexture(drawn[id]);
     t.encoding = T.sRGBEncoding;
     t.repeat.set(0.94, 0.5);
     t.offset.set(0.03, 0.25);
@@ -128,7 +134,9 @@ export function furnishings({ add, m, up }: RoomContext) {
     );
     const pl = new T.PointLight(0xffb15e, 0.55, 9, 2);
     pl.position.set(x, y + 0.2, z);
-    up.add(pl);
+    // In the scene rather than in `up`, which sits at the origin: see RoomContext.lamps.
+    sc.add(pl);
+    lamps.push(pl);
   }
 
   // Tea: a brass samovar on a tray with estekan glasses; pomegranates in a copper bowl.

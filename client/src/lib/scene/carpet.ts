@@ -2,8 +2,8 @@
 // and makeRoom. The two scenes differ only in the numbers of FloorCarpetSpec.
 import { carpetById, type CarpetId, type DyeId } from '@gereh/shared';
 import * as T from 'three';
-import { knotRug, paletteFor, rng, TAU } from '@/lib/loom';
-import { mat, tex, type Add } from './kit';
+import { drawCarpet, newCanvas, putDrawing, rng, TAU } from '@/lib/loom';
+import { canvasTexture, mat, tex, type Add } from './kit';
 
 export interface FloorCarpetSpec {
   /** Scene units per meter of carpet. */
@@ -30,8 +30,8 @@ export function floorCarpet(sc: T.Scene, add: Add, r: T.WebGLRenderer, spec: Flo
   let Z0 = 0;
   const geo = new T.PlaneGeometry(1, 1, SX, SY);
   const pos = geo.getAttribute('position');
-  const rc = document.createElement('canvas');
-  const ct = new T.CanvasTexture(rc);
+  const rc = newCanvas();
+  const ct = canvasTexture(rc);
   ct.encoding = T.sRGBEncoding;
   ct.anisotropy = r.capabilities.getMaxAnisotropy();
   // The pile: a grey noise bump map.
@@ -80,17 +80,28 @@ export function floorCarpet(sc: T.Scene, add: Add, r: T.WebGLRenderer, spec: Flo
       return Z0;
     },
 
-    /** Knots the carpet anew; with `small`, at most 640 knots across. */
-    paint(id: CarpetId, dye: DyeId, small: boolean) {
+    /**
+     * Has the carpet knotted anew, with `small` at most 640 knots across, away from the scene's
+     * thread. Resolves to a function that lays it down: until then the carpet before stays.
+     */
+    async load(id: CarpetId, dye: DyeId, small: boolean) {
       const q = carpetById(id);
-      const K = spec.scale;
-      WD = q.widthM * K;
-      L = q.lengthM * K;
-      Z0 = spec.centreZ - L / 2;
       const k = q.knotsAcross;
-      knotRug(rc, q, paletteFor(dye), small ? Math.min(k, 640) : k, k < 400 ? 4 : 2);
-      ct.dispose();
-      ct.needsUpdate = true;
+      const drawing = await drawCarpet({
+        carpet: id,
+        dye,
+        knotsAcross: small ? Math.min(k, 640) : k,
+        pixelsPerKnot: k < 400 ? 4 : 2,
+      });
+      return () => {
+        const K = spec.scale;
+        WD = q.widthM * K;
+        L = q.lengthM * K;
+        Z0 = spec.centreZ - L / 2;
+        putDrawing(rc, drawing);
+        ct.dispose();
+        ct.needsUpdate = true;
+      };
     },
 
     /** Lays the carpet out: e = 0 is rolled up but for `start`, e = 1 is flat. */

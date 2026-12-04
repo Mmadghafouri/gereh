@@ -23,6 +23,12 @@ export interface RoomContext {
   up: T.Group;
   /** The columns: hidden when looking down more steeply still. */
   posts: T.Group;
+  /**
+   * The lanterns' lights. They hang with the ceiling, but stay in the scene and are dimmed to
+   * nothing when it hides: taking a light away would change every lit shader, and Three.js would
+   * stop to compile them all again.
+   */
+  lamps: T.PointLight[];
 }
 
 export function roomContext(sc: T.Scene): RoomContext {
@@ -30,7 +36,7 @@ export function roomContext(sc: T.Scene): RoomContext {
   const up = new T.Group();
   const posts = new T.Group();
   sc.add(up, posts);
-  return { sc, add: adder(sc), m, up, posts };
+  return { sc, add: adder(sc), m, up, posts, lamps: [] };
 }
 
 /** The height of the walls. */

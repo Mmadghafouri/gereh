@@ -1,8 +1,9 @@
 // What the yard and the room share once built, moved from the demo: the carpet unrolling, the
-// camera, the loop, and the controls the page holds.
+// camera, the loop, and the controls the page holds. Nothing here touches the page, so a scene
+// runs the same on the page's main thread and in a worker; drivers.ts connects it to the page.
 import type { CarpetId, DyeId, ViewId } from '@gereh/shared';
 import type * as T from 'three';
-import { lookAround, fit, type Aim } from './camera';
+import { fit, lookAround, type Aim, type LookInput } from './camera';
 import { ease, type FloorCarpet } from './carpet';
 import { disposeAll } from './kit';
 import { startLoop } from './loop';
@@ -16,6 +17,17 @@ export interface SceneStart {
   reduced: boolean;
 }
 
+/** What a scene is built with: what it shows, and what it needs to know of the page. */
+export interface SceneSetup extends SceneStart {
+  /** The canvas's size in CSS pixels. */
+  width: number;
+  height: number;
+  /** The screen's device pixel ratio. */
+  pixelRatio: number;
+  /** A narrow window (under 860px): the floor carpet gets fewer knots. */
+  small: boolean;
+}
+
 /** What the page can do with a built scene. */
 export interface SceneControls {
   /** Lays down a new carpet or dye, which unrolls along the floor. */
@@ -25,14 +37,27 @@ export interface SceneControls {
   dispose(): void;
 }
 
+/** A built scene, with what its driver passes on from the page. */
+export interface Scene extends SceneControls {
+  /** The canvas has a new size, in CSS pixels. */
+  resize(width: number, height: number): void;
+  /** Whether the scene can be seen: frames then run on their own. */
+  run(on: boolean): void;
+  input: LookInput;
+  /**
+   * Calls `then` just after the next frame is drawn, while the drawing is still in the canvas:
+   * the scenes do not keep it after.
+   */
+  afterFrame(then: () => void): void;
+}
+
 interface StageOptions {
-  canvas: HTMLCanvasElement;
   renderer: T.WebGLRenderer;
   scene: T.Scene;
   camera: T.PerspectiveCamera;
   carpet: FloorCarpet;
-  start: SceneStart;
-  framing: Parameters<typeof fit>[3];
+  setup: SceneSetup;
+  framing: Parameters<typeof fit>[4];
   /** How far the view sways on its own. */
   sway: number;
   /** Where the camera looks for a view. */
@@ -43,59 +68,95 @@ interface StageOptions {
   beforeRender?(el: number): void;
 }
 
-export function stage(o: StageOptions): SceneControls {
-  const { canvas: cv, renderer: r, scene: sc, camera: cam, carpet, start } = o;
-  const { reduced } = start;
-  // Fewer knots on small screens; decided once, as the demo does.
-  const small = innerWidth < 860;
-  let { carpet: carpetId, dye, view } = start;
+/** Lays the first carpet down, compiles every shader, and draws the first frame. */
+export async function stage(o: StageOptions): Promise<Scene> {
+  const { renderer: r, scene: sc, camera: cam, carpet, setup } = o;
+  const { reduced, small } = setup;
+  let { carpet: carpetId, dye, view } = setup;
   // On first load the unroll starts part way.
   let prog = reduced ? 1 : 0.6;
   let wide = true;
+  let after: (() => void)[] = [];
+  let stopped = false;
+  // The carpet asked for last, while it is being drawn.
+  let asked = 0;
+  let laying: Promise<void> = Promise.resolve();
 
-  carpet.paint(carpetId, dye, small);
+  (await carpet.load(carpetId, dye, small))();
   carpet.unroll(ease(prog));
 
-  const look = lookAround(cv, () => loop.kick());
-  const loop = startLoop(
-    cv,
-    (now, dt) => {
-      if (prog < 1) {
-        prog = Math.min(1, prog + dt / 3.2);
-        carpet.unroll(ease(prog));
-      }
-      o.live?.(reduced ? 1 : now / 1000);
-      const el = look.step(cam, o.aim(view, wide), dt, now, {
-        top: view === 'carpet',
-        reduced,
-        sway: o.sway,
-      });
-      o.beforeRender?.(el);
-      r.render(sc, cam);
-    },
-    () => {
-      const w = fit(cv, r, cam, o.framing);
-      if (w !== null) wide = w;
-    },
-  );
+  const resize = (w: number, h: number) => {
+    const next = fit(w, h, r, cam, o.framing);
+    if (next !== null) wide = next;
+  };
+  resize(setup.width, setup.height);
+  // Compile every shader now, those for objects out of view included: compiling holds the
+  // graphics card, and a view that first shows an object would otherwise stop to compile it.
+  r.compile(sc, cam);
+
+  const look = lookAround(() => loop.kick());
+  const loop = startLoop((now, dt) => {
+    if (prog < 1) {
+      prog = Math.min(1, prog + dt / 3.2);
+      carpet.unroll(ease(prog));
+    }
+    o.live?.(reduced ? 1 : now / 1000);
+    const el = look.step(cam, o.aim(view, wide), dt, now, {
+      top: view === 'carpet',
+      reduced,
+      sway: o.sway,
+    });
+    o.beforeRender?.(el);
+    r.render(sc, cam);
+    const waiting = after;
+    after = [];
+    for (const then of waiting) then();
+  });
 
   return {
     setCarpet(next, nextDye) {
       if (next === carpetId && nextDye === dye) return;
       carpetId = next;
       dye = nextDye;
-      carpet.paint(carpetId, dye, small);
-      prog = reduced ? 1 : 0;
-      carpet.unroll(ease(prog));
-      loop.kick();
+      const ask = ++asked;
+      // The carpet before stays until the new one is drawn; then the new one unrolls. A carpet
+      // asked for in between replaces it.
+      laying = carpet.load(next, nextDye, small).then((lay) => {
+        if (ask !== asked || stopped) return;
+        lay();
+        prog = reduced ? 1 : 0;
+        carpet.unroll(ease(prog));
+        loop.kick();
+      });
     },
     setView(next) {
       view = next;
       loop.kick();
     },
+    resize(w, h) {
+      resize(w, h);
+      loop.kick();
+    },
+    run: loop.run,
+    input: look.input,
+    afterFrame(then) {
+      // Once the carpet asked for lies on the floor: the page shows a scene, and the tests read
+      // it, only with the carpet chosen.
+      const wait = () => {
+        const current = laying;
+        void current.then(() => {
+          if (stopped) return;
+          // A newer carpet was asked for meanwhile: wait for that one too.
+          if (current !== laying) return wait();
+          after.push(then);
+          loop.kick();
+        });
+      };
+      wait();
+    },
     dispose() {
+      stopped = true;
       loop.stop();
-      look.dispose();
       disposeAll(sc, r);
     },
   };

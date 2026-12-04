@@ -1,8 +1,7 @@
 // The home page's loom section, moved from the demo's loomDraw() in legacy/site/index.html: warp
 // threads fill the section, and the Toranj rises from the bottom as the page scrolls through it.
 import { carpetById, type DyeId } from '@gereh/shared';
-import { knotRug } from './knot-rug';
-import { paletteFor } from './palette';
+import { drawCarpet, type Drawing } from './draw';
 
 const toranj = carpetById('toranj');
 
@@ -10,8 +9,13 @@ const toranj = carpetById('toranj');
 const KNOTS_ACROSS = 860;
 
 /** Draws the Toranj for the loom: two pixels per knot, or one on screens under 860px wide. */
-export function weaveRisingCarpet(rug: HTMLCanvasElement, dye: DyeId) {
-  knotRug(rug, toranj, paletteFor(dye), KNOTS_ACROSS, innerWidth < 860 ? 1 : 2);
+export function weaveRisingCarpet(dye: DyeId): Promise<Drawing> {
+  return drawCarpet({
+    carpet: toranj.id,
+    dye,
+    knotsAcross: KNOTS_ACROSS,
+    pixelsPerKnot: innerWidth < 860 ? 1 : 2,
+  });
 }
 
 interface RisingLoomLayout {
@@ -29,7 +33,7 @@ interface RisingLoomLayout {
  */
 export function drawRisingLoom(
   canvas: HTMLCanvasElement,
-  rug: HTMLCanvasElement | null,
+  rug: Drawing | null,
   { section, text, reduced }: RisingLoomLayout,
 ) {
   const w = canvas.clientWidth;

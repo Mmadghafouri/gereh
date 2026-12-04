@@ -1,18 +1,24 @@
 // The room, moved from the demo's makeRoom in legacy/site/index.html: a room in a Persian house
 // where the chosen carpet unrolls across the floor.
 import * as T from 'three';
+import type { AnyCanvas } from '@/lib/loom';
 import type { Aim } from '../camera';
 import { floorCarpet } from '../carpet';
 import { renderer, sunLight } from '../kit';
-import { stage, type SceneControls, type SceneStart } from '../stage';
+import { railCarpets } from '../rail-carpet';
+import { stage, type Scene, type SceneSetup } from '../stage';
 import { columns } from './columns';
 import { roomContext } from './context';
-import { furnishings } from './furnishings';
+import { furnishings, ROOM_RUGS } from './furnishings';
 import { roomFloor, walls } from './walls';
 
-/** Builds the room on the canvas. Throws when WebGL is unavailable. */
-export function createRoom(cv: HTMLCanvasElement, start: SceneStart): SceneControls {
-  const r = renderer(cv);
+/**
+ * Builds the room on the canvas once its carpets are drawn, and draws its first frame. Fails when
+ * WebGL is unavailable.
+ */
+export async function createRoom(cv: AnyCanvas, setup: SceneSetup): Promise<Scene> {
+  const r = renderer(cv, setup.pixelRatio);
+  const drawn = railCarpets(ROOM_RUGS);
   const sc = new T.Scene();
   const cam = new T.PerspectiveCamera(36, 1, 0.1, 120);
   sc.background = new T.Color(0xe7e3de);
@@ -28,7 +34,8 @@ export function createRoom(cv: HTMLCanvasElement, start: SceneStart): SceneContr
   roomFloor(room);
   walls(room);
   columns(room);
-  furnishings(room);
+  furnishings(room, await drawn);
+  const lit = room.lamps.map((lamp) => lamp.intensity);
   const carpet = floorCarpet(sc, room.add, r, {
     scale: 2.2,
     centreZ: -0.35,
@@ -38,12 +45,11 @@ export function createRoom(cv: HTMLCanvasElement, start: SceneStart): SceneContr
   });
 
   return stage({
-    canvas: cv,
     renderer: r,
     scene: sc,
     camera: cam,
     carpet,
-    start,
+    setup,
     framing: { wideFov: 36, shiftRight: 0.18, shiftDown: 0.19 },
     sway: 0.05,
     aim(view, wide): Aim {
@@ -68,6 +74,7 @@ export function createRoom(cv: HTMLCanvasElement, start: SceneStart): SceneContr
       // Looking down, the ceiling and then the columns would block the view.
       room.up.visible = el < 0.6;
       room.posts.visible = el < 0.75;
+      room.lamps.forEach((lamp, i) => (lamp.intensity = room.up.visible ? lit[i]! : 0));
     },
   });
 }

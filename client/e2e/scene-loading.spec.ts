@@ -1,4 +1,5 @@
-// How the home page's 3D scene loads: after the page, as its own file.
+// How the home page's 3D scene loads: after the page, as its own file, which each scene's
+// worker loads (or the page itself, where a worker cannot draw).
 import { expect, test } from '@playwright/test';
 
 /** A string every copy of Three.js carries, minified or not. */
@@ -14,15 +15,17 @@ test('Three.js is not in the page, and loads afterwards as its own file', async 
   for (const src of scripts)
     expect(await (await request.get(src)).text()).not.toContain(THREE_MARK);
 
-  const loaded: string[] = [];
+  const loaded = new Set<string>();
   page.on('response', async (response) => {
+    // Files a worker loads are of type "other".
     if (
-      response.request().resourceType() === 'script' &&
-      (await response.text()).includes(THREE_MARK)
+      ['script', 'other'].includes(response.request().resourceType()) &&
+      response.url().endsWith('.js') &&
+      (await response.text().catch(() => '')).includes(THREE_MARK)
     )
-      loaded.push(response.url());
+      loaded.add(response.url());
   });
   await page.goto('/');
-  await expect.poll(() => loaded.length, { timeout: 30_000 }).toBe(1);
-  expect(scripts).not.toContain(new URL(loaded[0]!).pathname);
+  await expect.poll(() => loaded.size, { timeout: 30_000 }).toBe(1);
+  expect(scripts).not.toContain(new URL([...loaded][0]!).pathname);
 });

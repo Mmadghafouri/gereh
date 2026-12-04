@@ -148,4 +148,4 @@ Copy text exactly from `legacy/build.mjs` and `legacy/home-original.html`, inclu
 - [x] The note that the page does not send email.
 - [x] Dye band: "Measure the floor first." with its text.
 
-F11 replaces the copy step with real sending. Until then, match the old form.
+F12 replaces the copy step with real sending. Until then, match the old form.

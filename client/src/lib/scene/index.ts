@@ -1,5 +1,5 @@
-// The home page's two 3D scenes. Import this only through a dynamic import: Three.js must stay
-// out of the first page bundle.
-export { createRoom } from './room';
-export type { SceneControls, SceneStart } from './stage';
-export { createYard } from './yard';
+// The home page's two 3D scenes, as the page runs them. This module does not load Three.js:
+// the scenes load it when they are built, in a worker or, failing that, on the page.
+export { startScene, type SceneHandle } from './drivers';
+export type { SceneId } from './messages';
+export type { SceneStart } from './stage';

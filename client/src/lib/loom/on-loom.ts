@@ -1,7 +1,8 @@
 // The craft page's loom, moved from the demo's legacy/site/site.js: the frame, the warps, the
 // Toranj woven up to a row, the yarn hanging from its bobbins, and the row being knotted.
 import { carpetById } from '@gereh/shared';
-import { knotGrid, knotRug, knottedSize } from './knot-rug';
+import { drawCarpet, type Drawing } from './draw';
+import { knotGrid, knottedSize } from './knot-rug';
 import { paletteFor } from './palette';
 
 const carpet = carpetById('toranj');
@@ -33,14 +34,17 @@ export const loom = {
 };
 
 /** Draws the whole carpet once; drawLoom shows as much of it as is woven. */
-export function weaveCarpet(): HTMLCanvasElement {
-  const rug = document.createElement('canvas');
-  knotRug(rug, carpet, palette, KNOTS_ACROSS, 1);
-  return rug;
+export function weaveCarpet(): Promise<Drawing> {
+  return drawCarpet({
+    carpet: carpet.id,
+    dye: 'madder',
+    knotsAcross: KNOTS_ACROSS,
+    pixelsPerKnot: 1,
+  });
 }
 
 /** Draws the loom with the carpet woven up to `row`, from the bottom. */
-export function drawLoom(canvas: HTMLCanvasElement, rug: HTMLCanvasElement, row: number) {
+export function drawLoom(canvas: HTMLCanvasElement, rug: Drawing, row: number) {
   const c = canvas.getContext('2d');
   if (!c) return;
   const fringe = (knottedSize(carpet, KNOTS_ACROSS, 1).height - ROWS) / 2;

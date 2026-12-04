@@ -32,6 +32,10 @@ test.describe('craft', () => {
     const oldStart = await loomPixels(page);
     const oldMoved = await weave(page, 40);
 
+    // The carpet drawn on the page, as the demo draws it: a worker draws motif edges slightly
+    // differently, and e2e/loom.spec.ts checks the worker's carpets against the demo's in a
+    // worker. This test is about the loom drawn around the carpet.
+    await page.route(/turbopack-worker/, (route) => route.abort());
     await page.goto('/craft');
     await expect(page.getByRole('slider')).toHaveAccessibleName(
       'Row 271 of 646, 116,530 knots tied',

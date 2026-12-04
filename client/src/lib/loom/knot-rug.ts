@@ -3,6 +3,7 @@
 // the demo's, and the seeded random numbers must come out in the same sequence.
 import type { Carpet } from '@gereh/shared';
 import { borders } from './borders';
+import { context2d as context, newCanvas, type AnyCanvas } from './canvas';
 import { botehField, DESIGNS } from './designs';
 import { makeMotifs } from './motifs';
 import type { Palette } from './palette';
@@ -21,12 +22,6 @@ export function rng(seed: number): () => number {
 
 function hex(h: string): [number, number, number] {
   return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-}
-
-function context(canvas: HTMLCanvasElement, options?: CanvasRenderingContext2DSettings) {
-  const c = canvas.getContext('2d', options);
-  if (!c) throw new Error('2D canvas is not available');
-  return c;
 }
 
 /** The wool colors in the order knots are matched against them. */
@@ -91,7 +86,7 @@ export function railDetail(carpet: Pick<Carpet, 'knotsAcross' | 'widthM'>) {
  * per knot, with a fringe at each end. Sets the canvas's width and height.
  */
 export function knotRug(
-  cv: HTMLCanvasElement,
+  cv: AnyCanvas,
   carpet: CarpetShape,
   p: Palette,
   knotsAcross: number,
@@ -106,9 +101,7 @@ export function knotRug(
   const f = hw / 500;
 
   // The quarter cartoon, scaled down to one pixel per knot.
-  const Q = document.createElement('canvas');
-  Q.width = hw;
-  Q.height = hh;
+  const Q = newCanvas(hw, hh);
   const c = context(Q);
   c.scale(f, f);
   const M = makeMotifs(c, p);
@@ -121,9 +114,7 @@ export function knotRug(
   c.restore();
 
   // The whole carpet: the quarter mirrored four ways.
-  const G = document.createElement('canvas');
-  G.width = kx;
-  G.height = ky;
+  const G = newCanvas(kx, ky);
   const g = context(G, { willReadFrequently: true });
   for (const [mx, my] of [
     [1, 1],

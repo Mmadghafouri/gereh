@@ -3,9 +3,9 @@
 import { carpetById, type CarpetId, type DyeId, type ViewId } from '@gereh/shared';
 import { createContext, use, useMemo, useState, type ReactNode } from 'react';
 import { dyeStyle } from '@/lib/dye';
+import type { SceneId } from '@/lib/scene/messages';
 
-/** The two 3D places; the other two views look at the carpet inside whichever is open. */
-export type SceneId = Extract<ViewId, 'yard' | 'room'>;
+export type { SceneId };
 
 interface CarpetChoiceState {
   carpet: CarpetId;

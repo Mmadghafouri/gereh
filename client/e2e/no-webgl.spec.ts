@@ -2,11 +2,15 @@
 import { homePage } from '@gereh/shared';
 import { expect, test } from '@playwright/test';
 
+// These switches turn WebGL off for the page only: a worker can still draw. So the scene's
+// worker is kept from loading too, which also checks that a scene whose worker fails is
+// started again on the page, before the drawn carpet takes over.
 test.use({ launchOptions: { args: ['--disable-webgl', '--disable-3d-apis'] } });
 
 test('a drawn carpet stands in for the scene, the views are hidden, and the rest works', async ({
   page,
 }) => {
+  await page.route(/turbopack-worker/, (route) => route.abort());
   await page.goto('/');
   const carpet = page.getByRole('img', { name: homePage.scenes.flat });
   await expect(carpet).toBeVisible();
