@@ -14,7 +14,7 @@ Read `AGENTS.md` here too. Next.js writes it, and it points to the docs for the 
 | `/craft`        | The loom and how carpets are made                        | `craft.html`                        |
 | `/towns`        | Map and the four towns                                   | `towns.html`                        |
 | `/care`         | Care and spills                                          | `care.html`                         |
-| `/visit`        | Visit request. Takes `?carpet=`, `?dye=`, `?suggestion=` | `visit.html`                        |
+| `/visit`        | Visit request. Takes `?carpet=`, `?dye=` | `visit.html`                        |
 
 Carpet pages are generated at build time for the four ids, and any other id is a 404.
 
@@ -29,7 +29,7 @@ client/src/
   components/craft/    the knot drawings
   components/towns/    the towns map
   components/visit/    the visit form
-  components/home/     hero, scene, loom section, rail, advisor
+  components/home/     hero, scene, loom section, rail
   lib/loom/            the carpet drawing code
   lib/scene/           the two Three.js scenes
   lib/api.ts           the only place that calls /api
@@ -85,7 +85,7 @@ Each scene compiles every shader when it is built. Anything that changes the num
 
 The test build (`GEREH_DEV_PAGES=1`) adds `window.gerehSceneFrame()`, which gives the shown scene's next frame: a worker's canvas cannot be read from the page. `scripts/measure-home.mjs` measures the home page's freezes on a graphics card.
 
-The chosen carpet, dye and view live in one context, `CarpetChoice`. The swatches, the rail, the view buttons, the advisor and the scene all read and write it.
+The chosen carpet, dye and view live in one context, `CarpetChoice`. The swatches, the rail, the view buttons and the scene all read and write it.
 
 Every effect that creates a scene, observer or listener returns a cleanup that removes it. React runs effects twice in development, and a scene that isn't disposed leaves a WebGL context behind. Browsers allow only a limited number at once.
 
@@ -95,7 +95,7 @@ Every effect that creates a scene, observer or listener returns a cleanup that r
 
 ## Text from outside
 
-Advisor answers and anything a visitor typed are rendered as React text, never with `dangerouslySetInnerHTML`.
+Anything a visitor typed is rendered as React text, never with `dangerouslySetInnerHTML`.
 
 ## Accessibility
 

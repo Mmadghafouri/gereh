@@ -1,13 +1,13 @@
 # Gereh
 
-A Persian carpet site with an AI carpet advisor, rebuilt from a static demo into Next.js and Express. It is a resume project for AI engineer and product engineer roles: clear code, measured AI quality and a short README matter more than feature count. The shop is fictional, so keep the "Design demo" note on the site.
+A Persian carpet site, rebuilt from a static demo into Next.js and Express. It is a resume project for full-stack and product engineer roles: clear code, matching the demo, tests and a short README matter more than feature count. The shop is fictional, so keep the "Design demo" note on the site.
 
 ## Layout
 
 npm workspaces in one git repository:
 
 - `client/`: Next.js app, all pages. See `client/CLAUDE.md`.
-- `server/`: Express API, MongoDB and the AI advisor. See `server/CLAUDE.md`.
+- `server/`: Express API and MongoDB. See `server/CLAUDE.md`.
 - `shared/`: TypeScript used by both: the carpet catalog, page text and the Zod schemas for every API request and response.
 - `legacy/`: the original demo. It is the reference for how everything looks and behaves. Read it, run it, and leave it unchanged. Run it by serving `legacy/site` (the `legacy` entry in `.claude/launch.json`). Never run `legacy/build.mjs`: it rewrites `legacy/site/` and `legacy/home-edits.json`.
 - `archive/`: older copies and prototypes, ignored by git. Don't read or search it; `legacy/` is the reference.
@@ -24,7 +24,6 @@ npm workspaces in one git repository:
 | 3D | three 0.128.0, the version the demo uses. Upgrading is its own task. |
 | Server | Node 24, Express 5, official `mongodb` driver, Pino, Helmet, express-rate-limit |
 | Validation | Zod 4, schemas in `shared/` |
-| AI | `@anthropic-ai/sdk` |
 | Tests | Vitest, Supertest, Playwright |
 | Code style | ESLint, Prettier |
 | CI | GitHub Actions: lint, typecheck, test, build |

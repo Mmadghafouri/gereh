@@ -1,16 +1,7 @@
 import { z } from 'zod';
 
 /** Every error code the API returns. docs/PRD.md lists what each means. */
-export const errorCodes = [
-  'invalid_input',
-  'unauthorized',
-  'not_found',
-  'rate_limited',
-  'advisor_declined',
-  'advisor_unavailable',
-  'daily_limit',
-  'internal',
-] as const;
+export const errorCodes = ['invalid_input', 'not_found', 'rate_limited', 'internal'] as const;
 export const ErrorCode = z.enum(errorCodes);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
