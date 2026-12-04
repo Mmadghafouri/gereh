@@ -47,7 +47,7 @@ All under `/api`. JSON in and out.
 | `GET /health` | | `{ ok: true }` when the database answers, 503 otherwise |
 | `POST /visit-requests` | see below | 201 `{ id }` |
 
-`POST /visit-requests` body: `name` (required, up to 80), `email` (required), `carpetId`, `dyeId`, `when` (up to 120), `room` (up to 120), `note` (up to 500).
+`POST /visit-requests` body: `name` (required, up to 80), `email` (required, up to 254), `carpetId`, `dyeId`, `when` (up to 120), `room` (up to 120), `note` (up to 500).
 
 Error codes: `invalid_input` 400, `not_found` 404, `rate_limited` 429, `internal` 500. A malformed body, or one over 10kb, is `invalid_input` (413 for the size). Every error body is `{ "error": { "code", "message" } }`. `GET /health` is the exception: it answers 503 with `{ ok: false }`.
 

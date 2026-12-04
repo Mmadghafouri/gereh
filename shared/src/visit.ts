@@ -1,5 +1,7 @@
+import { z } from 'zod';
 import { carpetById } from './catalog';
-import type { CarpetId } from './ids';
+import { CarpetId, DyeId } from './ids';
+import { visitPage } from './pages';
 
 /** What a visitor has typed into the visit form. Empty strings for fields left blank. */
 export interface VisitAnswers {
@@ -29,3 +31,51 @@ export function composeVisitMessage(answers: VisitAnswers): string {
   lines.push('', 'Thank you,', name);
   return lines.join('\n').trim();
 }
+
+const { errors } = visitPage;
+
+function text(max: number) {
+  return z
+    .string()
+    .trim()
+    .max(max, { error: errors.tooLong(max) })
+    .default('');
+}
+
+/** A carpet or dye id, or nothing: blank, null, missing and "Not sure yet" all become null. */
+function optionalId<T extends z.ZodEnum>(ids: T) {
+  return z
+    .union([ids, z.literal('')])
+    .nullish()
+    .transform((id) => id || null);
+}
+
+/**
+ * POST /api/visit-requests body, and the visit form's checks: the same rules on both sides,
+ * with messages a visitor reads beside each field.
+ */
+export const VisitRequest = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, { error: errors.name })
+    .max(80, { error: errors.tooLong(80) }),
+  email: z
+    .string()
+    .trim()
+    .max(254, { error: errors.email })
+    .pipe(z.email({ error: errors.email })),
+  carpetId: optionalId(CarpetId),
+  dyeId: optionalId(DyeId),
+  when: text(120),
+  room: text(120),
+  note: text(500),
+});
+/** What the form holds and the API receives. */
+export type VisitRequestInput = z.input<typeof VisitRequest>;
+/** What the server saves. */
+export type VisitRequest = z.output<typeof VisitRequest>;
+
+/** POST /api/visit-requests answer, with status 201. */
+export const VisitRequestCreated = z.object({ id: z.string() });
+export type VisitRequestCreated = z.infer<typeof VisitRequestCreated>;

@@ -13,7 +13,7 @@ Work in order. Each task names the ones it depends on.
 - [x] [F08 Speed and smoothness](F08-speed-and-smoothness/task.md)
 
 **Add the product**
-- [ ] [F12 Visit requests](F12-visit-requests/task.md)
+- [x] [F12 Visit requests](F12-visit-requests/task.md)
 
 F09 to F11 and F13 (the AI advisor, its eval, feedback and stats) were dropped, so the numbers skip them.
 

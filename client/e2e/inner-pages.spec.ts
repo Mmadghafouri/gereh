@@ -115,32 +115,107 @@ test.describe('visit', () => {
       await page.getByLabel(label).pressSequentially(value);
     }
     await page.getByLabel('Carpet').selectOption({ label: 'Setareh, Heriz' });
-    return page.getByLabel('Your message').inputValue();
   }
 
-  test('the message is the demo’s, character for character', async ({ page }) => {
+  /** Answers the visit request route, so these tests need no server. */
+  async function answerSending(page: Page, answer: 'saved' | 'down') {
+    const sent: unknown[] = [];
+    await page.route('**/api/visit-requests', async (route) => {
+      sent.push(route.request().postDataJSON());
+      if (answer === 'down') return route.abort('connectionrefused');
+      return route.fulfill({ status: 201, json: { id: '6750a1b2c3d4e5f6a7b8c9d0' } });
+    });
+    return sent;
+  }
+
+  test('sending saves the request and thanks the visitor', async ({ page }) => {
+    const sent = await answerSending(page, 'saved');
+    await page.goto('/visit');
+    await fill(page);
+    await page.getByLabel('Email').fill('sara@example.com');
+    await page.getByLabel('Dye').selectOption({ label: 'weld gold' });
+    await page.getByRole('button', { name: 'Send request' }).click();
+
+    const thanks = page.getByText(
+      'Thank you, Sara. We will write to sara@example.com to arrange a viewing.',
+    );
+    await expect(thanks).toBeFocused();
+    expect(sent).toEqual([
+      {
+        name: 'Sara',
+        email: 'sara@example.com',
+        carpetId: 'heriz',
+        dyeId: 'weld',
+        when: 'Thursday afternoon',
+        room: '4 by 5 meters',
+        note: 'Two children, one dog.',
+      },
+    ]);
+
+    await page.getByRole('button', { name: 'Send another' }).click();
+    await expect(page.getByLabel('Your name')).toHaveValue('');
+  });
+
+  test('a missing name and a bad email show beside their fields, and nothing is sent', async ({
+    page,
+  }) => {
+    const sent = await answerSending(page, 'saved');
+    await page.goto('/visit');
+    await page.getByLabel('Email').fill('sara-at-example');
+    await page.getByRole('button', { name: 'Send request' }).click();
+
+    const name = page.getByLabel('Your name');
+    await expect(name).toBeFocused();
+    await expect(name).toHaveAttribute('aria-invalid', 'true');
+    await expect(name).toHaveAccessibleDescription('Please write your name.');
+    await expect(page.getByLabel('Email')).toHaveAccessibleDescription(
+      'Please write a valid email address.',
+    );
+    expect(sent).toEqual([]);
+  });
+
+  test('the carpet and dye in the address fill the form', async ({ page }) => {
+    await page.goto('/visit?carpet=mahi&dye=turquoise');
+    await expect(page.getByLabel('Carpet')).toHaveValue('mahi');
+    await expect(page.getByLabel('Dye')).toHaveValue('turquoise');
+  });
+
+  test('unknown ids in the address are ignored', async ({ page }) => {
+    await page.goto('/visit?carpet=kilim&dye=saffron');
+    await expect(page.getByLabel('Carpet')).toHaveValue('');
+    await expect(page.getByLabel('Dye')).toHaveValue('');
+  });
+
+  test('when sending fails, the message to copy is the demo’s, character for character', async ({
+    page,
+  }) => {
     await openLegacy(page, 'visit.html');
-    const oldBlank = await page.getByLabel('Your message').inputValue();
-    const oldFilled = await fill(page);
+    await fill(page);
+    const oldMessage = await page.getByLabel('Your message').inputValue();
 
+    await answerSending(page, 'down');
     await page.goto('/visit');
-    await expect(page.getByLabel('Your message')).toHaveValue(oldBlank);
-    expect(await fill(page)).toBe(oldFilled);
+    await expect(page.getByLabel('Your message')).toHaveCount(0);
+    await fill(page);
+    await page.getByLabel('Email').fill('sara@example.com');
+    await page.getByRole('button', { name: 'Send request' }).click();
+
+    await expect(page.getByRole('status')).toHaveText(
+      'Your request could not be sent. Copy the message below and send it to the address above.',
+    );
+    await expect(page.getByLabel('Your message')).toHaveValue(oldMessage);
   });
 
-  test('the message follows each key typed', async ({ page }) => {
-    await page.goto('/visit');
-    const message = page.getByLabel('Your message');
-    await page.getByLabel('Your name').pressSequentially('Al');
-    await expect(message).toHaveValue(/Thank you,\nAl$/);
-    await page.getByLabel('Your name').press('i');
-    await expect(message).toHaveValue(/Thank you,\nAli$/);
-  });
-
-  test('copying puts the message on the clipboard', async ({ page, context }) => {
+  test('when sending fails, copying puts the message on the clipboard', async ({
+    page,
+    context,
+  }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await answerSending(page, 'down');
     await page.goto('/visit');
     await page.getByLabel('Your name').fill('Ali');
+    await page.getByLabel('Email').fill('ali@example.com');
+    await page.getByRole('button', { name: 'Send request' }).click();
     await page.getByRole('button', { name: 'Copy message' }).click();
     await expect(page.getByRole('status')).toHaveText(
       'Copied. Paste it into an email to the address on this page.',
@@ -152,11 +227,17 @@ test.describe('visit', () => {
     );
   });
 
-  test('with copying blocked, the message is selected instead', async ({ page }) => {
+  test('when sending fails and copying is blocked, the message is selected instead', async ({
+    page,
+  }) => {
     await page.addInitScript(() => {
       navigator.clipboard.writeText = () => Promise.reject(new Error('blocked'));
     });
+    await answerSending(page, 'down');
     await page.goto('/visit');
+    await page.getByLabel('Your name').fill('Ali');
+    await page.getByLabel('Email').fill('ali@example.com');
+    await page.getByRole('button', { name: 'Send request' }).click();
     await page.getByRole('button', { name: 'Copy message' }).click();
     await expect(page.getByRole('status')).toHaveText('Select the text above and copy it.');
     const message = page.getByLabel('Your message');

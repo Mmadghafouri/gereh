@@ -17,10 +17,10 @@ This deliberately changes the demo's visit page. Update `docs/parity.md` to matc
 
 ## Done when
 
-- [ ] Sending saves a document, and the page confirms it.
-- [ ] A missing name or a bad email shows its message beside the field.
-- [ ] Opening with `?carpet=` and `?dye=` fills carpet and dye, and the saved request has them.
-- [ ] Unknown ids in the URL are ignored.
-- [ ] With the server stopped, the visitor gets the message to copy.
-- [ ] The TTL index exists with 30 days.
-- [ ] `npm test` covers valid, invalid, too long and rate-limited requests.
+- [x] Sending saves a document, and the page confirms it.
+- [x] A missing name or a bad email shows its message beside the field.
+- [x] Opening with `?carpet=` and `?dye=` fills carpet and dye, and the saved request has them.
+- [x] Unknown ids in the URL are ignored.
+- [x] With the server stopped, the visitor gets the message to copy.
+- [x] The TTL index exists with 30 days.
+- [x] `npm test` covers valid, invalid, too long and rate-limited requests.
