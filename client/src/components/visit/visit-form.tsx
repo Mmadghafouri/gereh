@@ -24,7 +24,7 @@ type Status =
   | { kind: 'editing' }
   /** Sending failed: the visitor gets the demo's message to copy instead. */
   | { kind: 'failed'; message: string }
-  | { kind: 'sent'; name: string; email: string };
+  | { kind: 'sent'; name: string };
 
 /** A labeled field with its error, if any, read out with it. */
 function Field({
@@ -93,7 +93,7 @@ export function VisitForm({ carpetId, dyeId }: { carpetId?: CarpetId; dyeId?: Dy
   const send = async (request: VisitRequest) => {
     try {
       await sendVisitRequest(request);
-      setStatus({ kind: 'sent', name: request.name, email: request.email });
+      setStatus({ kind: 'sent', name: request.name });
     } catch {
       const { name, carpetId: carpet, when, room, note } = getValues();
       const message = composeVisitMessage({
@@ -132,7 +132,7 @@ export function VisitForm({ carpetId, dyeId }: { carpetId?: CarpetId; dyeId?: Dy
       <div className="grid justify-items-start gap-[1.3rem]">
         <h2>{visitPage.formHeading}</h2>
         <p ref={thanksRef} tabIndex={-1} role="status" className="text-s2 outline-none">
-          {visitPage.thanks(status.name, status.email)}
+          {visitPage.thanks(status.name)}
         </p>
         <Button onClick={startAgain}>{visitPage.sendAnother}</Button>
       </div>

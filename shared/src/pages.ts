@@ -126,10 +126,8 @@ export const visitPage = {
     email: 'Please write a valid email address.',
     tooLong: (max: number) => `Please keep this under ${max} characters.`,
   },
-  sendFailed:
-    'Your request could not be sent. Copy the message below and send it to the address above.',
-  thanks: (name: string, email: string) =>
-    `Thank you, ${name}. We will write to ${email} to arrange a viewing.`,
+  sendFailed: 'Your request could not be sent. Copy the message and send it to the address above.',
+  thanks: (name: string) => `Thank you, ${name}. Your request is saved.`,
   sendAnother: 'Send another',
   copied: 'Copied. Paste it into an email to the address on this page.',
   copyFailed: 'Select the text above and copy it.',

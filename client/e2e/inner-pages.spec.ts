@@ -136,9 +136,7 @@ test.describe('visit', () => {
     await page.getByLabel('Dye').selectOption({ label: 'weld gold' });
     await page.getByRole('button', { name: 'Send request' }).click();
 
-    const thanks = page.getByText(
-      'Thank you, Sara. We will write to sara@example.com to arrange a viewing.',
-    );
+    const thanks = page.getByText('Thank you, Sara. Your request is saved.');
     await expect(thanks).toBeFocused();
     expect(sent).toEqual([
       {
@@ -201,7 +199,7 @@ test.describe('visit', () => {
     await page.getByRole('button', { name: 'Send request' }).click();
 
     await expect(page.getByRole('status')).toHaveText(
-      'Your request could not be sent. Copy the message below and send it to the address above.',
+      'Your request could not be sent. Copy the message and send it to the address above.',
     );
     await expect(page.getByLabel('Your message')).toHaveValue(oldMessage);
   });
