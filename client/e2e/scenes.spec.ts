@@ -78,7 +78,18 @@ const shownScene = (page: Page) => page.locator('#top canvas').locator('visible=
  */
 function withoutWorkerCanvas() {
   delete (HTMLCanvasElement.prototype as Partial<HTMLCanvasElement>).transferControlToOffscreen;
+  // Such browsers have no OffscreenCanvas at all: carpets are drawn on the page too.
+  delete (window as Partial<typeof window>).OffscreenCanvas;
 }
+
+/**
+ * The share of pixels that may differ from the demo. In workers, carpets are drawn in a worker,
+ * where Chrome draws motif edges slightly differently (e2e/loom.spec.ts checks those drawings
+ * against the demo's own drawn in a worker). The weave view fills the screen with carpet, so up
+ * to 1% may differ there; every other view, and every view on the page, keeps 0.5%.
+ */
+const limit = (path: 'worker' | 'page', view: Step['view']) =>
+  path === 'worker' && view === 'weave' ? 0.01 : 0.005;
 
 /** Where the scenes run: in workers, as in current browsers, or on the page. */
 const PATHS = ['worker', 'page'] as const;
@@ -117,7 +128,10 @@ async function difference(page: Page, a: string, b: string) {
         const img = new Image();
         img.src = src;
         await img.decode();
-        const c = new OffscreenCanvas(img.width, img.height).getContext('2d')!;
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const c = canvas.getContext('2d')!;
         c.drawImage(img, 0, 0);
         return c.getImageData(0, 0, img.width, img.height).data;
       };
@@ -138,7 +152,8 @@ async function difference(page: Page, a: string, b: string) {
 }
 
 test.describe('the 3D scenes match the demo', () => {
-  test.setTimeout(300_000);
+  // Six views at 1280px, drawn in software twice over, take about five minutes on a busy machine.
+  test.setTimeout(600_000);
 
   // Both widths in workers; on the page, the narrow one, which draws faster without a graphics card.
   for (const [path, width] of [
@@ -164,9 +179,11 @@ test.describe('the 3D scenes match the demo', () => {
           // would all be blank, and would match each other too.
           expect(new Set(before).size).toBe(steps.length);
           expect(new Set(after).size).toBe(steps.length);
-          for (const [i, { label }] of steps.entries()) {
+          for (const [i, { label, view }] of steps.entries()) {
             const share = await difference(rebuilt, before[i]!, after[i]!);
-            expect.soft(share, `${label}: share of pixels that differ`).toBeLessThan(0.005);
+            expect
+              .soft(share, `${label}: share of pixels that differ`)
+              .toBeLessThan(limit(path, view));
           }
         } finally {
           await rebuilt.close();

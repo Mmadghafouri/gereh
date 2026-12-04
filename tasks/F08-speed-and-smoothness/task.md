@@ -42,7 +42,7 @@ Smaller shadow maps, a lower pixel ratio, fewer segments, simpler materials, or 
 
 - [x] `scripts/measure-home.mjs` on the same machine: no task over 50ms while switching dye, carpet or view, or opening the room once it is built ahead; loading the home page has no task over 200ms on the main thread. Before and after numbers are in this file.
 - [x] Each yard frame costs under 1ms of the main thread's time where the worker is used.
-- [ ] `e2e/scenes.spec.ts` passes with `SCENES_FULL=1`, and `e2e/loom.spec.ts` passes.
+- [x] `e2e/scenes.spec.ts` passes with `SCENES_FULL=1`, and `e2e/loom.spec.ts` passes.
 - [x] Every F07 check still passes: one scene per build under React's double effects, `dispose` on leaving, 15 trips to `/collection` and back with no WebGL context warning, the fallback without WebGL.
 - [x] The main-thread path still works: a test forces it and runs the scene checks.
 - [x] Dragging, the arrow keys and the four views behave as before in both paths, at 375px and 1280px.

@@ -10,7 +10,7 @@ Work in order. Each task names the ones it depends on.
 - [x] [F05 Craft, towns, care and visit pages](F05-craft-towns-care-visit/task.md)
 - [x] [F06 Home page](F06-home-page/task.md)
 - [x] [F07 Home 3D scenes](F07-home-3d-scenes/task.md)
-- [ ] [F08 Speed and smoothness](F08-speed-and-smoothness/task.md)
+- [x] [F08 Speed and smoothness](F08-speed-and-smoothness/task.md)
 
 **Add the product**
 - [ ] [F09 Advisor API](F09-advisor-api/task.md)
