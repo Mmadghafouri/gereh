@@ -143,9 +143,8 @@ Copy text exactly from `legacy/build.mjs` and `legacy/home-original.html`, inclu
 
 - [x] "Come and walk on one", "Viewings by appointment.", the email.
 - [x] Form: name, carpet (Not sure yet, or one of four), a good day and time, room size, anything else.
-- [x] The message is written live from the fields into a text box the visitor can also edit.
+- [x] When sending fails, the message is written from the fields into a text box the visitor can also edit, character for character as the demo wrote it.
 - [x] "Copy message" copies it and confirms. If copying fails, the text is selected for manual copying.
-- [x] The note that the page does not send email.
 - [x] Dye band: "Measure the floor first." with its text.
 
-F12 replaces the copy step with real sending. Until then, match the old form.
+Deliberate changes in F12: the form adds Email and Dye, `?carpet=` and `?dye=` fill them, and "Send request" saves the request. The live message box and the note that the page does not send email are gone; the message and "Copy message" appear only when sending fails. A note says the site is a demo and requests are deleted after 30 days, and a sent request is answered with a thank-you in place of the form.

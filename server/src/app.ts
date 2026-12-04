@@ -6,6 +6,7 @@ import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import { errorHandler, notFound } from './middleware/errors';
 import { healthRouter } from './routes/health';
+import { visitRequestsRouter } from './routes/visitRequests';
 
 export interface AppDeps {
   db: Db;
@@ -41,6 +42,7 @@ export function createApp({ db, log, trustProxy }: AppDeps): Express {
   app.use(express.json({ limit: '10kb' }));
 
   app.use('/api', healthRouter(db));
+  app.use('/api', visitRequestsRouter(db));
 
   app.use(notFound);
   app.use(errorHandler);

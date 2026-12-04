@@ -124,7 +124,6 @@ describe('visit page text', () => {
     expect(build).toContain(`<option value="">${visitPage.notSure}</option>`);
     expect(build).toContain('>${P[k].n}, ${P[k].town}</option>');
     expect(build).toContain(`type="submit">${visitPage.copy}</button>`);
-    expect(build).toContain(`role="status">${visitPage.noEmail}</p>`);
     expect(build).toContain(`<h2>${visitPage.band.heading}</h2><p>${visitPage.band.text}</p>`);
   });
 
