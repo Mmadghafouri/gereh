@@ -33,8 +33,8 @@ const CarpetChoiceContext = createContext<CarpetChoiceState | null>(null);
 const isScene = (view: ViewId): view is SceneId => view === 'yard' || view === 'room';
 
 /**
- * The home page's chosen carpet, dye and view, which the swatches, view buttons, rail, loom,
- * advisor and scene all share. It colors the page in the chosen dye. Starts as the demo does:
+ * The home page's chosen carpet, dye and view, which the swatches, view buttons, rail, loom
+ * and scene all share. It colors the page in the chosen dye. Starts as the demo does:
  * the Toranj, in madder, in the yard.
  */
 export function CarpetChoiceProvider({ children }: { children: ReactNode }) {

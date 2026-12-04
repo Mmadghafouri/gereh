@@ -13,11 +13,9 @@ Work in order. Each task names the ones it depends on.
 - [x] [F08 Speed and smoothness](F08-speed-and-smoothness/task.md)
 
 **Add the product**
-- [ ] [F09 Advisor API](F09-advisor-api/task.md)
-- [ ] [F10 Advisor eval](F10-advisor-eval/task.md)
-- [ ] [F11 Advisor on the home page](F11-advisor-ui/task.md)
 - [ ] [F12 Visit requests](F12-visit-requests/task.md)
-- [ ] [F13 Feedback and stats](F13-feedback-and-stats/task.md)
+
+F09 to F11 and F13 (the AI advisor, its eval, feedback and stats) were dropped, so the numbers skip them.
 
 **Ship it**
 - [ ] [F14 Quality pass](F14-quality-pass/task.md)

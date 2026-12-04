@@ -1,6 +1,6 @@
 # Gereh
 
-A fictional Persian carpet shop's website, with an AI advisor that picks a carpet and dye for a visitor's room.
+A fictional Persian carpet shop's website.
 
 ## Language
 
@@ -51,24 +51,10 @@ One of the two 3D places on the home page: the yard or the room.
 **View**:
 Where the home page camera looks: The yard, The room, The carpet or The weave. The last two work in either scene.
 
-### The advisor
-
-**Advisor**:
-The AI on the home page that reads a visitor's description of a room and answers with a suggestion.
-_Avoid_: Assistant, chatbot, recommender
-
-**Suggestion**:
-One answer from the advisor: one carpet, one dye, and a reason of one to three sentences.
-_Avoid_: Advice (as a countable thing), recommendation, result
-
-**Feedback**:
-A visitor's thumbs up or down on one suggestion. A suggestion has at most one.
-_Avoid_: Rating, vote
-
 ### Visits
 
 **Visit request**:
-What a visitor sends from the visit page to ask for a viewing: their details and, optionally, a carpet, a dye and the suggestion that led there.
+What a visitor sends from the visit page to ask for a viewing: their details and, optionally, a carpet and a dye.
 _Avoid_: Visit (in code or numbers, where it reads as page traffic), booking, appointment
 
 **Visit form**:
