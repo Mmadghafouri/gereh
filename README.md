@@ -40,7 +40,7 @@ The tests check this too:
 
 - **Carpets, pixel for pixel.** `e2e/loom.spec.ts` draws every carpet in every dye with the demo's own `loom.js` and with the rebuild, and compares the pixels.
 - **3D scenes against the demo.** `e2e/scenes.spec.ts` renders the yard and the room in both and compares them.
-- **Every page** loads with no console errors, passes axe (WCAG 2.2 A and AA) at 375 and 1280px, and has its title, description and share image.
+- **Every page** loads with no console errors, fits the width and passes axe (WCAG 2.2 A and AA) at 375 and 1280px. Every page also sends the content security policy.
 - **The visit path** from a carpet page to a sent visit request, in the browser, with the API's answers supplied by the test. The API itself has its own tests against MongoDB.
 - **Without WebGL** the home page falls back to a drawn carpet.
 
