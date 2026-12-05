@@ -4,12 +4,13 @@ import { carpetById } from '@gereh/shared';
 import * as T from 'three';
 import type { AnyCanvas } from '@/lib/loom';
 import { canvasTexture, ball, box, lathe, mat } from '../kit';
+import { colorMap } from '../legacy';
 import type { YardContext } from './context';
 
 /** A two-sided material showing a drawn carpet, its fringe cut out where the canvas is clear. */
 function rugMaterial(cv: AnyCanvas) {
   const t = canvasTexture(cv);
-  t.encoding = T.sRGBEncoding;
+  colorMap(t);
   t.anisotropy = 8;
   return mat(0xffffff, { map: t, side: T.DoubleSide, alphaTest: 0.4, roughness: 1 });
 }

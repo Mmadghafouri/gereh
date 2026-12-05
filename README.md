@@ -24,7 +24,7 @@ The shop is not real. The site says so in its footer ("Design demo").
 | Part | Choice | Why |
 |---|---|---|
 | Client | Next.js 16 (App Router), React 19, Tailwind CSS 4, shadcn/ui, React Hook Form | Most pages are built ahead and served static; only the parts that change are client components. |
-| 3D | Three.js 0.128 | The version the demo uses, so the scenes match it pixel for pixel. Upgrading is its own task. |
+| 3D | Three.js 0.187 | The current release. The demo runs 0.128, and a small compatibility module keeps the scenes matching it: colors, light units, lamp falloff and how textures are decoded all changed in between. |
 | Server | Node 24, Express 5, official `mongodb` driver, Pino, Helmet, express-rate-limit | A small API with plain parts. |
 | Validation | Zod 4, schemas in `shared/` | One schema per request and response, used by the form in the browser and by the server. |
 | Tests | Vitest, Supertest, Playwright, axe | Unit and API tests, and end-to-end tests against a production build. |
@@ -106,4 +106,3 @@ Ship less JavaScript to the home page. Lighthouse loses its points on the home p
 - Visit requests are deleted after 30 days, since they hold personal data. The form says so.
 - Visit requests are limited to 5 an hour per visitor.
 - The 3D scenes need WebGL. Without it, the home page shows a drawn carpet instead.
-- Three.js stays at 0.128 to match the demo.

@@ -2,22 +2,23 @@
 // legacy/site/index.html. Keep every number: the scenes must look exactly as they did.
 import * as T from 'three';
 import { context2d, makeMotifs, newCanvas, paletteFor, rng, TAU, type AnyCanvas } from '@/lib/loom';
+// Also sets three up to look as 0.128 did, before any scene is built.
+import { colorMap, LIGHT_SCALE } from './legacy';
+
+export { LIGHT_SCALE };
 
 export type Point2 = [number, number];
 type Draw = (c: CanvasRenderingContext2D, w: number, h: number) => void;
 
-/**
- * A texture from a canvas on the page or in a worker. Three.js uploads an OffscreenCanvas as it
- * does an element; the types of this version know only the element.
- */
-export const canvasTexture = (cv: AnyCanvas) => new T.CanvasTexture(cv as HTMLCanvasElement);
+/** A texture from a canvas on the page or in a worker. */
+export const canvasTexture = (cv: AnyCanvas) => new T.CanvasTexture<AnyCanvas>(cv);
 
 /** A canvas texture in sRGB, repeating rx by ry times when given. */
 export function tex(w: number, h: number, fn: Draw, rx?: number, ry?: number) {
   const q = newCanvas(w, h);
   fn(context2d(q), w, h);
   const t = canvasTexture(q);
-  t.encoding = T.sRGBEncoding;
+  colorMap(t);
   t.anisotropy = 8;
   if (rx) {
     t.wrapS = t.wrapT = T.RepeatWrapping;
@@ -273,7 +274,7 @@ export function sunLight(
   far: number,
   normalBias: number,
 ) {
-  const sun = new T.DirectionalLight(color, intensity);
+  const sun = new T.DirectionalLight(color, intensity * LIGHT_SCALE);
   sun.position.set(...position);
   sun.target.position.set(...target);
   sun.castShadow = true;
@@ -290,14 +291,16 @@ export function sunLight(
   return sun;
 }
 
-/** A WebGL renderer set up as the demo's: sRGB output, soft shadows, at most 2x pixels. */
+/**
+ * A WebGL renderer set up as the demo's: sRGB output, soft shadows, at most 2x pixels. The demo's
+ * PCFSoftShadowMap is gone since r186; PCFShadowMap blurs by each shadow's radius instead.
+ */
 export function renderer(canvas: AnyCanvas, pixelRatio: number) {
-  // Three.js takes an OffscreenCanvas as it takes an element; its types know only the element.
-  const r = new T.WebGLRenderer({ canvas: canvas as HTMLCanvasElement, antialias: true });
+  const r = new T.WebGLRenderer({ canvas, antialias: true });
   r.setPixelRatio(Math.min(pixelRatio || 1, 2));
-  r.outputEncoding = T.sRGBEncoding;
+  r.outputColorSpace = T.SRGBColorSpace;
   r.shadowMap.enabled = true;
-  r.shadowMap.type = T.PCFSoftShadowMap;
+  r.shadowMap.type = T.PCFShadowMap;
   return r;
 }
 

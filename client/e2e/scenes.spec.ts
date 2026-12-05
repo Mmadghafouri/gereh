@@ -1,4 +1,5 @@
 // The home page's 3D scenes, checked against the demo's own home page in legacy/site.
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { dyes, homePage, type Dye } from '@gereh/shared';
@@ -91,6 +92,18 @@ function withoutWorkerCanvas() {
 const limit = (path: 'worker' | 'page', view: Step['view']) =>
   path === 'worker' && view === 'weave' ? 0.01 : 0.005;
 
+/**
+ * SCENES_SAVE=<folder> saves each compared frame, the demo's and the rebuild's, as PNG files
+ * there, for side-by-side checks by eye.
+ */
+function saveFrame(name: string, dataUrl: string) {
+  const folder = process.env.SCENES_SAVE;
+  if (!folder) return;
+  mkdirSync(folder, { recursive: true });
+  const file = `${name.replace(/[^a-z0-9]+/gi, '-')}.png`;
+  writeFileSync(path.join(folder, file), Buffer.from(dataUrl.split(',')[1]!, 'base64'));
+}
+
 /** Where the scenes run: in workers, as in current browsers, or on the page. */
 const PATHS = ['worker', 'page'] as const;
 
@@ -181,6 +194,10 @@ test.describe('the 3D scenes match the demo', () => {
           expect(new Set(after).size).toBe(steps.length);
           for (const [i, { label, view }] of steps.entries()) {
             const share = await difference(rebuilt, before[i]!, after[i]!);
+            saveFrame(`${path} ${width} ${label} demo`, before[i]!);
+            saveFrame(`${path} ${width} ${label} site`, after[i]!);
+            // Printed so a run shows how close each view is, not only whether it passed.
+            console.log(`${path}, ${width}px, ${label}: ${(share * 100).toFixed(3)}% differ`);
             expect
               .soft(share, `${label}: share of pixels that differ`)
               .toBeLessThan(limit(path, view));

@@ -21,7 +21,7 @@ npm workspaces in one git repository:
 |---|---|
 | Language | TypeScript 6.0, strict. Not 7: typescript-eslint does not support it yet. |
 | Client | Next.js 16 (App Router), React 19, Tailwind CSS 4, shadcn/ui, React Hook Form |
-| 3D | three 0.128.0, the version the demo uses. Upgrading is its own task. |
+| 3D | three 0.187.0. The demo still runs 0.128; `client/src/lib/scene/legacy.ts` keeps the scenes looking as they did there (F16). |
 | Server | Node 24, Express 5, official `mongodb` driver, Pino, Helmet, express-rate-limit |
 | Validation | Zod 4, schemas in `shared/` |
 | Tests | Vitest, Supertest, Playwright |

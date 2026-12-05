@@ -1,7 +1,5 @@
 // One scene, running in its own worker on a canvas the page handed over: building, shaders,
 // carpets and every frame happen here, so the page's main thread never waits for them.
-// First: Three.js needs it as it loads.
-import './worker-window';
 import { drawThrough } from '@/lib/loom';
 import { buildScene } from './build';
 import type { FromWorker, ToWorker } from './messages';
