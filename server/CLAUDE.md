@@ -8,6 +8,7 @@ Read `../docs/PRD.md` for the endpoints and collections before changing either.
 
 - Development: `tsx watch`, with env loaded from `.env`.
 - Production: built with tsup into `dist/`. `@gereh/shared` is TypeScript source, so tsup must bundle it (`noExternal`). A build that leaves it as an import fails when started.
+- Vercel: `npm run build:vercel` writes `.vercel/output` in Vercel's Build Output API format: one Node function, `src/vercel.ts` bundled with every dependency into one CommonJS file, taking every path. It connects to MongoDB on the first request and reuses the app after that. Vercel deploys that folder as it is, so the deploy never depends on Vercel guessing an entry file.
 - Tests: Vitest and Supertest, against the `gereh_test` database. Test files share that database, so server test files run one at a time, and each file clears the collections it uses before it starts.
 
 ## Layout
@@ -15,6 +16,7 @@ Read `../docs/PRD.md` for the endpoints and collections before changing either.
 ```
 server/src/
   index.ts         start: env, database, listen, shut down cleanly
+  vercel.ts        the same app as a Vercel function, built on the first request
   app.ts           createApp({ db, log }) returns the Express app
   env.ts           parses process.env once with Zod
   db.ts            connection, collections, indexes
