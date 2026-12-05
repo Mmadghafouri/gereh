@@ -41,6 +41,21 @@ export function createApp({ db, log, trustProxy }: AppDeps): Express {
   );
   app.use(express.json({ limit: '10kb' }));
 
+  // TEMPORARY (F15): shows how a request reaches Express through Vercel, to measure TRUST_PROXY.
+  // Only forwarding headers, never the others: Vercel adds tokens to some. Removed after F15.
+  app.get('/api/debug/forwarded', (req, res) => {
+    const header = (name: string) => req.get(name) ?? null;
+    res.set('Cache-Control', 'no-store').json({
+      ip: req.ip,
+      ips: req.ips,
+      remoteAddress: req.socket.remoteAddress ?? null,
+      xForwardedFor: header('x-forwarded-for'),
+      xRealIp: header('x-real-ip'),
+      xVercelForwardedFor: header('x-vercel-forwarded-for'),
+      forwarded: header('forwarded'),
+    });
+  });
+
   app.use('/api', healthRouter(db));
   app.use('/api', visitRequestsRouter(db));
 
