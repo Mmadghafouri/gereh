@@ -22,6 +22,8 @@ Carpet pages are generated at build time for the four ids, and any other id is a
 
 The client's Vercel project has `client` as its root directory, so Vercel runs the install there. npm then installs only this workspace's packages and skips the root's dev dependencies (TypeScript, `@types/node`, Vitest), and `next build` fails its type check. `vercel.json` makes the install include the root.
 
+The project needs `API_URL` (the server project's address) and `SITE_URL` (this site's own address) before it builds, because Next.js reads both at build time. After changing either, redeploy. Vercel skips a commit that changes nothing under `client/` or the packages it uses, so a push that only touches the server does not rebuild the site.
+
 ## Folders
 
 ```
