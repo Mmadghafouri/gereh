@@ -4,7 +4,7 @@ import * as T from 'three';
 import type { AnyCanvas } from '@/lib/loom';
 import type { Aim } from '../camera';
 import { floorCarpet } from '../carpet';
-import { renderer, sunLight } from '../kit';
+import { LIGHT_SCALE, renderer, sunLight } from '../kit';
 import { railCarpets } from '../rail-carpet';
 import { stage, type Scene, type SceneSetup } from '../stage';
 import { columns } from './columns';
@@ -22,10 +22,10 @@ export async function createRoom(cv: AnyCanvas, setup: SceneSetup): Promise<Scen
   const sc = new T.Scene();
   const cam = new T.PerspectiveCamera(36, 1, 0.1, 120);
   sc.background = new T.Color(0xe7e3de);
-  sc.add(new T.HemisphereLight(0xfff8ec, 0xa88d70, 0.6));
+  sc.add(new T.HemisphereLight(0xfff8ec, 0xa88d70, 0.6 * LIGHT_SCALE));
   const sun = sunLight(0xffe9c4, 0.5, [-1.4, 11, -7], [0, 0, 0.5], 6, 30, 0.03);
   sc.add(sun, sun.target);
-  const fill = new T.DirectionalLight(0xfff4e4, 0.2);
+  const fill = new T.DirectionalLight(0xfff4e4, 0.2 * LIGHT_SCALE);
   fill.position.set(3, 6, 12);
   sc.add(fill);
 

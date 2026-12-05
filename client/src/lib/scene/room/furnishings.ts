@@ -2,7 +2,8 @@
 // samovar with tea glasses, and pomegranates in a copper bowl.
 import * as T from 'three';
 import { TAU } from '@/lib/loom';
-import { canvasTexture, box, lathe, mat, tex } from '../kit';
+import { canvasTexture, box, lathe, LIGHT_SCALE, mat, tex } from '../kit';
+import { colorMap } from '../legacy';
 import type { AnyCanvas } from '@/lib/loom';
 import type { RoomContext } from './context';
 
@@ -24,7 +25,7 @@ export function furnishings(
   // Cushions in the Boteh's and the Mahi's weave, on a termeh runner, with velvet bolsters.
   const cm = ROOM_RUGS.map((id) => {
     const t = canvasTexture(drawn[id]);
-    t.encoding = T.sRGBEncoding;
+    colorMap(t);
     t.repeat.set(0.94, 0.5);
     t.offset.set(0.03, 0.25);
     return mat(0xffffff, { map: t });
@@ -132,7 +133,7 @@ export function furnishings(
       false,
       up,
     );
-    const pl = new T.PointLight(0xffb15e, 0.55, 9, 2);
+    const pl = new T.PointLight(0xffb15e, 0.55 * LIGHT_SCALE, 9, 2);
     pl.position.set(x, y + 0.2, z);
     // In the scene rather than in `up`, which sits at the origin: see RoomContext.lamps.
     sc.add(pl);

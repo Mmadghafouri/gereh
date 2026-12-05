@@ -4,7 +4,7 @@ import * as T from 'three';
 import type { AnyCanvas } from '@/lib/loom';
 import type { Aim } from '../camera';
 import { floorCarpet } from '../carpet';
-import { renderer, sunLight, tex } from '../kit';
+import { LIGHT_SCALE, renderer, sunLight, tex } from '../kit';
 import { railCarpets } from '../rail-carpet';
 import { stage, type Scene, type SceneSetup } from '../stage';
 import { porch, surroundings, yardFloor } from './buildings';
@@ -32,7 +32,10 @@ export async function createYard(cv: AnyCanvas, setup: SceneSetup): Promise<Scen
     c.fillStyle = g;
     c.fillRect(0, 0, w, h);
   });
-  sc.add(new T.HemisphereLight(0xe6f4f7, 0xb08b62, 0.55));
+  // The sky is drawn by the background shader, not as a material map: a smooth gradient, which
+  // blending cannot brighten, so the graphics card decodes it.
+  sc.background.colorSpace = T.SRGBColorSpace;
+  sc.add(new T.HemisphereLight(0xe6f4f7, 0xb08b62, 0.55 * LIGHT_SCALE));
   const sun = sunLight(0xffe7bd, 0.62, [7, 11, 6], [0, 0, -1], 4, 34, 0.025);
   sc.add(sun, sun.target);
 

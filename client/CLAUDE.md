@@ -85,6 +85,8 @@ Set each canvas's aspect ratio before it is drawn, so the page doesn't shift. `C
 
 A scene shows once it has drawn a frame with the chosen carpet: until then the one before stays. The yard is built first; once it shows and the page is idle, the room is built out of sight, so choosing it is instant. Hidden scenes stay laid out (`invisible`, not `hidden`) so each is built at the size it shows at.
 
+The scenes run three 0.187 but were tuned on 0.128, which the demo still runs. `legacy.ts` puts back 0.128's behavior where Three.js changed it: color conversion off, light intensities times π, the lamps' linear falloff, the pile's bump placement and strength, and color maps decoded in the shader after filtering. Mark every color or glow map with `colorMap()`. Each shader patch fails loudly if a later release changes the code it replaces.
+
 Each scene compiles every shader when it is built. Anything that changes the number of lights recompiles every lit shader and holds the graphics card: dim a light to nothing instead of hiding it (see the room's lamps).
 
 `dispose()` frees the WebGL context at once, and a canvas whose context is lost, or that was handed to a worker, can never get another. So every build gets a new canvas: React's second run of effects in development builds the scene again on a fresh one.

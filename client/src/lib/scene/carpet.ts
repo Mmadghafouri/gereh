@@ -4,6 +4,7 @@ import { carpetById, type CarpetId, type DyeId } from '@gereh/shared';
 import * as T from 'three';
 import { drawCarpet, newCanvas, putDrawing, rng, TAU } from '@/lib/loom';
 import { canvasTexture, mat, tex, type Add } from './kit';
+import { colorMap } from './legacy';
 
 export interface FloorCarpetSpec {
   /** Scene units per meter of carpet. */
@@ -32,25 +33,22 @@ export function floorCarpet(sc: T.Scene, add: Add, r: T.WebGLRenderer, spec: Flo
   const pos = geo.getAttribute('position');
   const rc = newCanvas();
   const ct = canvasTexture(rc);
-  ct.encoding = T.sRGBEncoding;
+  colorMap(ct);
   ct.anisotropy = r.capabilities.getMaxAnisotropy();
-  // The pile: a grey noise bump map.
-  const bt = tex(
-    64,
-    64,
-    (c) => {
-      const q = rng(3);
-      for (let a = 0; a < 64; a += 4)
-        for (let b = 0; b < 64; b += 4) {
-          const v = (110 + q() * 120) | 0;
-          c.fillStyle = `rgb(${v},${v},${v})`;
-          c.fillRect(a, b, 4, 4);
-        }
-    },
-    60,
-    90,
-  );
-  bt.encoding = T.LinearEncoding;
+  // The pile: a grey noise bump map, stretched once across the carpet. The demo asked for it 60
+  // by 90 times, but 0.128 placed every map as the color map, so it was drawn once: since r151
+  // each map has its own placement, and the repeat would show.
+  const bt = tex(64, 64, (c) => {
+    const q = rng(3);
+    for (let a = 0; a < 64; a += 4)
+      for (let b = 0; b < 64; b += 4) {
+        const v = (110 + q() * 120) | 0;
+        c.fillStyle = `rgb(${v},${v},${v})`;
+        c.fillRect(a, b, 4, 4);
+      }
+  });
+  // Not a color: read as it is, as 0.128 read every map but the color and glow maps.
+  bt.colorSpace = T.NoColorSpace;
   const rug = new T.Mesh(
     geo,
     mat(0xffffff, {
