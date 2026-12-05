@@ -62,10 +62,13 @@ interface StageOptions {
   sway: number;
   /** Where the camera looks for a view. */
   aim(view: ViewId, wide: boolean): Aim;
-  /** Moves the living details to time t, in seconds. */
+  /** Moves the living details to time t, in seconds. They move in every frame, but with reduced motion. */
   live?(t: number): void;
-  /** Runs just before each render, with the camera's elevation. */
-  beforeRender?(el: number): void;
+  /**
+   * Runs just before each render, with the camera's elevation, and whether the carpet has moved
+   * or changed since the render before.
+   */
+  beforeRender?(el: number, carpetMoved: boolean): void;
 }
 
 /** Lays the first carpet down, compiles every shader, and draws the first frame. */
@@ -81,9 +84,14 @@ export async function stage(o: StageOptions): Promise<Scene> {
   // The carpet asked for last, while it is being drawn.
   let asked = 0;
   let laying: Promise<void> = Promise.resolve();
+  let carpetMoved = false;
+  const unroll = () => {
+    carpet.unroll(ease(prog));
+    carpetMoved = true;
+  };
 
   (await carpet.load(carpetId, dye, small))();
-  carpet.unroll(ease(prog));
+  unroll();
 
   const resize = (w: number, h: number) => {
     const next = fit(w, h, r, cam, o.framing);
@@ -95,22 +103,28 @@ export async function stage(o: StageOptions): Promise<Scene> {
   r.compile(sc, cam);
 
   const look = lookAround(() => loop.kick());
+  // Draws a frame, and says whether the next could differ: while the carpet unrolls, the living
+  // details move, or the camera glides or sways. Once none do, the loop waits for a change.
   const loop = startLoop((now, dt) => {
-    if (prog < 1) {
+    const unrolling = prog < 1;
+    if (unrolling) {
       prog = Math.min(1, prog + dt / 3.2);
-      carpet.unroll(ease(prog));
+      unroll();
     }
+    const living = !!o.live && !reduced;
     o.live?.(reduced ? 1 : now / 1000);
-    const el = look.step(cam, o.aim(view, wide), dt, now, {
+    const camera = look.step(cam, o.aim(view, wide), dt, now, {
       top: view === 'carpet',
       reduced,
       sway: o.sway,
     });
-    o.beforeRender?.(el);
+    o.beforeRender?.(camera.el, carpetMoved);
+    carpetMoved = false;
     r.render(sc, cam);
     const waiting = after;
     after = [];
     for (const then of waiting) then();
+    return unrolling || living || camera.moved;
   });
 
   return {
@@ -125,7 +139,7 @@ export async function stage(o: StageOptions): Promise<Scene> {
         if (ask !== asked || stopped) return;
         lay();
         prog = reduced ? 1 : 0;
-        carpet.unroll(ease(prog));
+        unroll();
         loop.kick();
       });
     },

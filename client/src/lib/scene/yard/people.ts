@@ -325,6 +325,8 @@ export function people({ add, grp, m }: YardContext, takht: T.Group) {
   }
 
   return {
+    /** What `live` moves: the children, and the grandmother's head. */
+    moving: [k1.g, k2.g, k3.g, gh],
     /** Two children run, the third shifts its legs and looks about, the grandmother turns. */
     live(t: number) {
       run(k1, 2.1 + t * 0.42, t);

@@ -184,6 +184,8 @@ export function furnishings(
   return {
     /** The takht, where the grandmother sits. */
     takht: tk,
+    /** What `live` moves. */
+    moving: hung,
     /** The hanging carpets sway. */
     live(t: number) {
       hung.forEach((g, n) => {
