@@ -9,7 +9,7 @@ A live link and a README a recruiter can read in two minutes.
 ## Build
 
 - Choose with me: Vercel for the client, a host for the Express server, and MongoDB Atlas. Check current free plans rather than assuming them. I create the accounts and enter the keys myself.
-- Set `API_URL`, `TRUST_PROXY` and the other env variables for production. `API_URL` is read when Next.js builds, so set it in Vercel before the first build. Confirm the server sees each visitor's real IP through Vercel and its host. The Next.js rewrite adds no `X-Forwarded-For` of its own (F01), so the local `TRUST_PROXY=0` is wrong in production: log the `X-Forwarded-For` chain from a real request, including one that sends a fake header, and set the count from it (see `server/CLAUDE.md`, Express).
+- Set `API_URL`, `SITE_URL`, `TRUST_PROXY` and the other env variables for production. `API_URL` and `SITE_URL` are read when Next.js builds, so set them in Vercel before the first build. Then check a shared link on a real platform (LinkedIn's Post Inspector, a Slack message): title, text and image. Confirm the server sees each visitor's real IP through Vercel and its host. The Next.js rewrite adds no `X-Forwarded-For` of its own (F01), so the local `TRUST_PROXY=0` is wrong in production: log the `X-Forwarded-For` chain from a real request, including one that sends a fake header, and set the count from it (see `server/CLAUDE.md`, Express).
 - A content security policy that allows only what the site needs.
 - `README.md`: what it is, the live link, screenshots, the stack and why, how the rebuild matches the demo and how that is tested, the speed work from F08, how to run it, what I would do next, which parts were built with AI tools, and known limits of the demo.
 

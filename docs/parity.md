@@ -17,7 +17,7 @@ Copy text exactly from `legacy/build.mjs` and `legacy/home-original.html`, inclu
 - [x] Square corners on buttons, fields and panels. Only the dye chips, the slider thumb and the magnifier are round. Buttons are at least 48px tall, swatches 44px.
 - [x] Smooth scrolling to anchors.
 - [x] Reduced motion: no smooth scroll, no transitions.
-- [ ] No sideways scrolling at any width.
+- [x] No sideways scrolling at any width.
 - [x] Page titles: `Gereh Carpets` for home, `Gereh Collection`, `Gereh Craft`, `Gereh Towns`, `Gereh Care`, `Gereh Visit`, and `Gereh {name}` for a carpet.
 
 ## Dyes
@@ -50,7 +50,7 @@ Copy text exactly from `legacy/build.mjs` and `legacy/home-original.html`, inclu
 
 ### Hero
 
-- [ ] Full-width 3D scene behind the text. Height `clamp(600px, 92vh, 860px)`, and 880px below 800px.
+- [x] Full-width 3D scene behind the text. Height `clamp(600px, 92vh, 860px)`, and 880px below 800px.
 - [x] A pale veil keeps the text readable: from the left on wide screens, from the top on narrow ones.
 - [x] Header: brand "Gereh" (to the top), Carpets and Visit (to their sections). Wide screens add Collection, Craft, Towns, Care. Below 800px those four are replaced by More, which jumps to the page list at the bottom.
 - [x] "Woven since the age of kings", then "Persian carpets, knotted by hand.", then the swatch row.
@@ -106,7 +106,7 @@ Copy text exactly from `legacy/build.mjs` and `legacy/home-original.html`, inclu
 - [x] The large carpet. Moving over it, or tapping it, shows a round 190px magnifier with the knots, which hides when the pointer leaves.
 - [x] Name, lede, swatches. The dye comes from the address and changes the whole page's dye color. Choosing a dye updates the address without adding history.
 - [x] Facts: Design (town), Size, Knots drawn ("{across} across, {down} down, {total} in all", with thousands separators).
-- [x] "Move over the carpet, or tap it, to look at the knots." and an "Arrange a visit" link.
+- [x] "Move over the carpet, or tap it, to look at the knots." and an "Arrange a visit" link. Deliberate change in F14: the link carries the carpet and the chosen dye (`/visit?carpet=…&dye=…`), which fill the visit form.
 - [x] The text column stays in view while scrolling on wide screens.
 - [x] Up close: border, field and center crops of the carpet, with their captions. They follow the dye.
 - [x] "In a room of 4 by 5 meters": the carpet to scale on a plank floor inside a room outline, labeled 4 m and 5 m.
@@ -134,7 +134,7 @@ Copy text exactly from `legacy/build.mjs` and `legacy/home-original.html`, inclu
 ## Care
 
 - [x] "Made to outlive the house" and its lede.
-- [x] Six tips in two columns, one below 800px.
+- [x] Six tips in two columns, one below 800px. Deliberate change in F14: their headings are `h2`, styled as the demo's `h3`, since nothing comes between them and the page's `h1`.
 - [x] Dye band: "Test first, on the back." with its text.
 - [x] "When something spills": a six-row table. Below 560px each row becomes a stacked block and the column headings hide.
 - [x] The closing note about steam cleaners.

@@ -175,3 +175,14 @@ export const homePage = {
   /** The page list at the bottom: the visit page is "Plan a visit" here. */
   visitPageLabel: 'Plan a visit',
 } as const satisfies { views: Record<ViewId, string> } & Record<string, unknown>;
+
+/** The page for an address with no page. Added in F14. */
+export const notFoundPage = {
+  title: 'Gereh Not found',
+  heading: 'Not found',
+  lede: 'There is no page at this address.',
+  links: [
+    { href: '/collection', label: 'See the collection' },
+    { href: '/', label: 'Back to the home page' },
+  ],
+} as const;

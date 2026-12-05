@@ -1,4 +1,4 @@
-import { carpetById, pageTitles, towns, townsPage } from '@gereh/shared';
+import { carpetById, towns, townsPage } from '@gereh/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { TownCrop } from '@/components/carpet/town-crop';
@@ -6,8 +6,9 @@ import { DyeBand } from '@/components/site/dye-band';
 import { PageHead } from '@/components/site/page-head';
 import { TownMap } from '@/components/towns/town-map';
 import { roundedKm } from '@/lib/map';
+import { pageMetadata } from '@/lib/share';
 
-export const metadata: Metadata = { title: pageTitles.towns };
+export const metadata: Metadata = pageMetadata('towns');
 
 const town = (name: string) => towns.find((t) => t.name === name)!;
 

@@ -3,6 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { dyes } from '@gereh/shared';
 import { expect, test, type Page } from '@playwright/test';
+import { accessibilityProblems, sidewaysOverflow, watchConsole, WIDTHS } from './quality';
 
 const LEGACY_HOME = pathToFileURL(path.resolve(__dirname, '../../legacy/site/index.html')).href;
 
@@ -156,3 +157,18 @@ test.describe('the header', () => {
     await expect(nav.getByRole('link', { name: 'Collection' })).toBeVisible();
   });
 });
+
+for (const viewport of WIDTHS) {
+  test.describe(`the whole home page at ${viewport.width}px`, () => {
+    test.use({ viewport });
+
+    test('loads cleanly, fits the width and passes axe', async ({ page }) => {
+      const messages = watchConsole(page);
+      await page.goto('/');
+      await page.waitForLoadState('networkidle');
+      expect(await accessibilityProblems(page)).toEqual([]);
+      expect(await sidewaysOverflow(page)).toBe(0);
+      expect(messages).toEqual([]);
+    });
+  });
+}

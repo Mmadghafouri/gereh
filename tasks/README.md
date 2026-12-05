@@ -18,7 +18,7 @@ Work in order. Each task names the ones it depends on.
 F09 to F11 and F13 (the AI advisor, its eval, feedback and stats) were dropped, so the numbers skip them.
 
 **Ship it**
-- [ ] [F14 Quality pass](F14-quality-pass/task.md)
+- [x] [F14 Quality pass](F14-quality-pass/task.md)
 - [ ] [F15 Deploy and README](F15-deploy-and-readme/task.md)
 
 **Optional, after F15**

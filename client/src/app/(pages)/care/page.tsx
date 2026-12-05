@@ -1,7 +1,8 @@
-import { carePage, careTips, pageTitles, spills } from '@gereh/shared';
+import { carePage, careTips, spills } from '@gereh/shared';
 import type { Metadata } from 'next';
 import { DyeBand } from '@/components/site/dye-band';
 import { PageHead } from '@/components/site/page-head';
+import { pageMetadata } from '@/lib/share';
 import {
   Table,
   TableBody,
@@ -11,7 +12,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 
-export const metadata: Metadata = { title: pageTitles.care };
+export const metadata: Metadata = pageMetadata('care');
 
 /** Looking after a carpet: six tips, then what to do about spills. */
 export default function CarePage() {
@@ -25,7 +26,8 @@ export default function CarePage() {
               key={tip.title}
               className="grid content-start gap-[.6rem] border-t border-line pt-[1.4rem]"
             >
-              <h3>{tip.title}</h3>
+              {/* h2, not the demo's h3: nothing comes between it and the h1. Styled as the h3 was. */}
+              <h2 className="text-[1.5rem] leading-[1.2]">{tip.title}</h2>
               <p className="text-soft">{tip.text}</p>
             </div>
           ))}
