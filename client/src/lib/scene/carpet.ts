@@ -67,6 +67,8 @@ export function floorCarpet(sc: T.Scene, add: Add, r: T.WebGLRenderer, spec: Flo
   const edge = add(new T.BoxGeometry(1, 1, 1), mat(0x2a1a18), 0, 0.012, 0, true);
 
   return {
+    /** The carpet and its underside, which change shape as it unrolls. */
+    meshes: [rug, edge],
     get width() {
       return WD;
     },

@@ -5,6 +5,7 @@ import type { AnyCanvas } from '@/lib/loom';
 import type { Aim } from '../camera';
 import { floorCarpet } from '../carpet';
 import { LIGHT_SCALE, renderer, sunLight } from '../kit';
+import { mergeStill } from '../merge';
 import { railCarpets } from '../rail-carpet';
 import { stage, type Scene, type SceneSetup } from '../stage';
 import { columns } from './columns';
@@ -43,6 +44,10 @@ export async function createRoom(cv: AnyCanvas, setup: SceneSetup): Promise<Scen
     thickness: 0.05,
     core: 0.09,
   });
+  mergeStill(sc, { moving: carpet.meshes, groups: [room.up, room.posts] });
+  // Nothing in the room moves but the carpet, so its shadows are drawn again only when the
+  // carpet moves, or the ceiling or columns show or hide.
+  sun.shadow.autoUpdate = false;
 
   return stage({
     renderer: r,
@@ -70,11 +75,15 @@ export async function createRoom(cv: AnyCanvas, setup: SceneSetup): Promise<Scen
       if (view === 'weave') return { D: 3.1, el: 0.95, x: 0, y: 0, z: Z0 + L / 2 + 0.15 };
       return { D: wide ? 13.4 : 14.6, el: wide ? 0.37 : 0.4, x: 0, y: wide ? 0.95 : 0.8, z: -0.9 };
     },
-    beforeRender(el) {
+    beforeRender(el, carpetMoved) {
       // Looking down, the ceiling and then the columns would block the view.
-      room.up.visible = el < 0.6;
-      room.posts.visible = el < 0.75;
-      room.lamps.forEach((lamp, i) => (lamp.intensity = room.up.visible ? lit[i]! : 0));
+      const up = el < 0.6;
+      const posts = el < 0.75;
+      sun.shadow.needsUpdate =
+        carpetMoved || up !== room.up.visible || posts !== room.posts.visible;
+      room.up.visible = up;
+      room.posts.visible = posts;
+      room.lamps.forEach((lamp, i) => (lamp.intensity = up ? lit[i]! : 0));
     },
   });
 }

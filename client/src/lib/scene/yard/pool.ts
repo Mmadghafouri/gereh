@@ -122,6 +122,8 @@ export function pool(
   for (const x of [-3.2, -0.95, 0.95, 3.2]) pot(x, PH + 0.04, -4.2, 0.8);
 
   return {
+    /** What `live` moves. The water and the jet are drawn by their own materials. */
+    moving: [melon, ...fish, water, jet],
     /** The water ripples, the melon bobs, the fish swim and the fountain sprays. */
     live(t: number) {
       time.value = t;

@@ -23,4 +23,4 @@ F09 to F11 and F13 (the AI advisor, its eval, feedback and stats) were dropped, 
 
 **Optional, after F15**
 - [x] [F16 Three.js upgrade](F16-threejs-upgrade/task.md)
-- [ ] [F17 Lighter frames](F17-lighter-frames/task.md)
+- [x] [F17 Lighter frames](F17-lighter-frames/task.md)

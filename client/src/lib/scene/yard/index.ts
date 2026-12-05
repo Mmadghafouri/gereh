@@ -5,6 +5,7 @@ import type { AnyCanvas } from '@/lib/loom';
 import type { Aim } from '../camera';
 import { floorCarpet } from '../carpet';
 import { LIGHT_SCALE, renderer, sunLight, tex } from '../kit';
+import { mergeStill } from '../merge';
 import { railCarpets } from '../rail-carpet';
 import { stage, type Scene, type SceneSetup } from '../stage';
 import { porch, surroundings, yardFloor } from './buildings';
@@ -55,6 +56,7 @@ export async function createYard(cv: AnyCanvas, setup: SceneSetup): Promise<Scen
     thickness: 0.045,
     core: 0.08,
   });
+  mergeStill(sc, { moving: [...water.moving, ...folk.moving, ...things.moving, ...carpet.meshes] });
 
   return stage({
     renderer: r,
