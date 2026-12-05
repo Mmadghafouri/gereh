@@ -16,9 +16,10 @@ import {
   DrawnCarpetProvider,
   LargeCarpet,
 } from '@/components/carpet/drawn-carpet';
-import { AddressSwatches, DyeFromAddress } from '@/components/site/dye-address';
+import { AddressSwatches, DyeFromAddress, VisitLink } from '@/components/site/dye-address';
 import { DyeProvider } from '@/components/site/dye-provider';
 import { knotsDrawn } from '@/lib/knots';
+import { pageMetadata } from '@/lib/share';
 
 // The four carpet pages are built ahead; any other id is not found.
 export const dynamicParams = false;
@@ -35,7 +36,7 @@ async function carpetFrom(params: PageProps<'/carpets/[id]'>['params']) {
 
 export async function generateMetadata({ params }: PageProps<'/carpets/[id]'>): Promise<Metadata> {
   const carpet = await carpetFrom(params);
-  return { title: carpetPage.title(carpet.name), description: carpet.lede };
+  return pageMetadata(carpet.id);
 }
 
 /**
@@ -68,9 +69,7 @@ export default async function CarpetPage({ params }: PageProps<'/carpets/[id]'>)
               <dd className="tabular-nums">{knotsDrawn(carpet.id)}</dd>
             </dl>
             <p className="text-soft">{carpetPage.hint}</p>
-            <Link className="link" href={carpetPage.visitLink.href}>
-              {carpetPage.visitLink.label}
-            </Link>
+            <VisitLink carpetId={carpet.id} label={carpetPage.visitLink.label} />
           </div>
         </div>
 

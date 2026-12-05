@@ -1,7 +1,9 @@
-import { defaultDyeId, pageTitles } from '@gereh/shared';
+import { defaultDyeId } from '@gereh/shared';
 import type { Metadata, Viewport } from 'next';
 import { Figtree, Marcellus } from 'next/font/google';
 import { dyeStyle } from '@/lib/dye';
+import { pageMetadata } from '@/lib/share';
+import { siteUrl } from '@/lib/site-url';
 import './globals.css';
 
 const marcellus = Marcellus({ weight: '400', subsets: ['latin'], variable: '--font-marcellus' });
@@ -12,7 +14,9 @@ const figtree = Figtree({
 });
 
 export const metadata: Metadata = {
-  title: pageTitles.home,
+  // Share images and the sitemap need full addresses.
+  metadataBase: siteUrl,
+  ...pageMetadata('home'),
 };
 
 // Cover the whole screen on notched phones; the page width keeps text clear of the insets.

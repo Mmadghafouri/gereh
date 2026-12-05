@@ -1,11 +1,12 @@
-import { craftPage, craftSteps, dyeById, dyePanels, pageTitles } from '@gereh/shared';
+import { craftPage, craftSteps, dyeById, dyePanels } from '@gereh/shared';
 import type { Metadata } from 'next';
 import { CarpetOnLoom } from '@/components/carpet/carpet-on-loom';
 import { KnotDrawing } from '@/components/craft/knot-drawing';
 import { DyeBand } from '@/components/site/dye-band';
 import { PageHead } from '@/components/site/page-head';
+import { pageMetadata } from '@/lib/share';
 
-export const metadata: Metadata = { title: pageTitles.craft };
+export const metadata: Metadata = pageMetadata('craft');
 
 /** How a carpet is made: the loom to weave with the slider, the knots, the dyes and the steps. */
 export default function CraftPage() {

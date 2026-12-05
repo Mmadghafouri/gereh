@@ -1,6 +1,7 @@
 'use client';
 
-import { DyeId } from '@gereh/shared';
+import { DyeId, type CarpetId } from '@gereh/shared';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useLayoutEffect } from 'react';
 import { useDye } from './dye-provider';
@@ -37,5 +38,15 @@ export function AddressSwatches() {
         window.history.replaceState(null, '', `?${params}`);
       }}
     />
+  );
+}
+
+/** A link to the visit page that carries this carpet and the dye the visitor has chosen. */
+export function VisitLink({ carpetId, label }: { carpetId: CarpetId; label: string }) {
+  const { dye } = useDye();
+  return (
+    <Link className="link" href={`/visit?carpet=${carpetId}&dye=${dye}`}>
+      {label}
+    </Link>
   );
 }

@@ -101,6 +101,10 @@ Anything a visitor typed is rendered as React text, never with `dangerouslySetIn
 
 Touch targets at least 44px, everything usable by keyboard, a visible focus ring, labels on every field, and a status message read out when an answer arrives. Canvases that show something have `role="img"` and a label, and the demo's labels are the starting point.
 
+## Metadata and share images
+
+Every page's title, description and share image come from `pageMetadata()` in `lib/share.ts`: the description is the page's own lede. The share images are files in `public/og/`, one per page, drawn by `scripts/make-share-images.mts` from the scratch page `app/dev/share/[card]` with the site's fonts and loom code. It also draws `app/icon.png` and `app/apple-icon.png`. Run it again (`npx tsx scripts/make-share-images.mts`, with `npm run dev` running) after changing a carpet, a page title or a lede. Full addresses use `SITE_URL` (`lib/site-url.ts`), read when Next.js builds.
+
 ## Checking a change
 
 `npm run lint`, `npm run typecheck` and `npm test` pass. Then open the page and the matching legacy page side by side at 375px and 1280px, change dye, and check the console has no errors or warnings, including hydration warnings.

@@ -1,12 +1,13 @@
-import { carpets, collectionPage, dyes, formatSize, pageTitles } from '@gereh/shared';
+import { carpets, collectionPage, dyes, formatSize } from '@gereh/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CarpetCanvas } from '@/components/carpet/carpet-canvas';
 import { DyeBand } from '@/components/site/dye-band';
 import { PageHead } from '@/components/site/page-head';
 import { collectionDetail } from '@/lib/loom';
+import { pageMetadata } from '@/lib/share';
 
-export const metadata: Metadata = { title: pageTitles.collection };
+export const metadata: Metadata = pageMetadata('collection');
 
 /** "weld gold" becomes "Weld gold", as the demo writes the dyes under the carpets. */
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
