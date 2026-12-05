@@ -73,6 +73,10 @@ onmessage = function (e) {
   postMessage({ width: cv.width, height: cv.height, data: cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data });
 };`;
 
+// The test runs the demo's loom.js from a blob: worker, which the site's security policy rightly
+// refuses: the site itself only starts workers from its own files.
+test.use({ bypassCSP: true });
+
 // Drawn on the page, and by the carpet worker that draws for the site's pages and scenes.
 for (const via of ['page', 'worker'] as const)
   for (const carpet of carpetIds) {

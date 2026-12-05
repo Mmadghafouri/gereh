@@ -21,7 +21,7 @@ Fictional shoppers. The real readers are people hiring for full-stack and produc
 
 The browser loads pages from Next.js and calls `/api/...` on the same address. Next.js forwards those calls to Express, which alone talks to MongoDB. Request and response shapes are Zod schemas in `shared/`, used by both sides.
 
-In production, Next.js and Express are deployed separately and MongoDB is hosted. F15 settles the hosts.
+In production, Next.js and Express are two Vercel projects on the free plan, and MongoDB is an Atlas M0 cluster. Express runs as one Vercel function, so several copies may run at once and none keeps memory between requests.
 
 ## Not included
 
@@ -55,9 +55,11 @@ Error codes: `invalid_input` 400, `not_found` 404, `rate_limited` 429, `internal
 
 `visitRequests`: `name`, `email`, `carpetId`, `dyeId`, `when`, `room`, `note`, `createdAt`. A TTL index on `createdAt` deletes each request after 30 days, because it holds personal data and this is a demo. The form says so.
 
+`rateLimits`: `_id` (the limit's name and the visitor's IP, such as `visit-requests:203.0.113.1`), `hits`, `resetAt`. One entry per visitor per limit. A TTL index on `resetAt` deletes each entry once its window is over. The counts live in the database because the server's copies on Vercel share no memory.
+
 ## Limits
 
-- `POST /visit-requests`: 5 per hour per IP.
+- `POST /visit-requests`: 5 per hour per IP, counted in `rateLimits`.
 
 ## Success
 

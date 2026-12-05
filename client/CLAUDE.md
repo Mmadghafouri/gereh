@@ -18,6 +18,12 @@ Read `AGENTS.md` here too. Next.js writes it, and it points to the docs for the 
 
 Carpet pages are generated at build time for the four ids, and any other id is a 404.
 
+## Vercel
+
+The client's Vercel project has `client` as its root directory, so Vercel runs the install there. npm then installs only this workspace's packages and skips the root's dev dependencies (TypeScript, `@types/node`, Vitest), and `next build` fails its type check. `vercel.json` makes the install include the root.
+
+The project needs `API_URL` (the server project's address) and `SITE_URL` (this site's own address) before it builds, because Next.js reads both at build time. After changing either, redeploy. Vercel skips a commit that changes nothing under `client/` or the packages it uses, so a push that only touches the server does not rebuild the site.
+
 ## Folders
 
 ```
@@ -92,6 +98,10 @@ Every effect that creates a scene, observer or listener returns a cleanup that r
 ## Calling the API
 
 `/api/*` is forwarded to the Express server by a rewrite in `next.config.ts`, using `API_URL` from `.env.local`, or `http://localhost:4000` when it is unset. Next.js reads it when building, so a change needs a rebuild. Components call `lib/api.ts`, which checks every response against the schemas in `@gereh/shared`. No route handlers or server actions here: the API belongs to `server/`.
+
+## Security policy
+
+`next.config.ts` sends a content security policy on every page: scripts, styles, fonts, images, workers and `/api` come only from the site itself. Inline scripts and styles are allowed because Next.js writes them; nonces would end static pages. Anything new from another address, or a worker from a `blob:` URL, is blocked until the policy allows it. The e2e tests fail on the console error a block causes.
 
 ## Text from outside
 

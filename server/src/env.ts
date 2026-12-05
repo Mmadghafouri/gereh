@@ -5,8 +5,9 @@ const EnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('production'),
   PORT: z.coerce.number().int().positive().default(4000),
   MONGODB_URI: z.string().min(1),
-  // How many proxies sit in front of Express. See server/CLAUDE.md, Express.
-  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+  // How many proxies sit in front of Express. See server/CLAUDE.md, Express. When unset, each
+  // entry uses its own: 0 for index.ts, 1 for vercel.ts.
+  TRUST_PROXY: z.coerce.number().int().min(0).optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 

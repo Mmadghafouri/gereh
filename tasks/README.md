@@ -19,7 +19,7 @@ F09 to F11 and F13 (the AI advisor, its eval, feedback and stats) were dropped, 
 
 **Ship it**
 - [x] [F14 Quality pass](F14-quality-pass/task.md)
-- [ ] [F15 Deploy and README](F15-deploy-and-readme/task.md)
+- [x] [F15 Deploy and README](F15-deploy-and-readme/task.md)
 
 **Optional, after F15**
 - [ ] [F16 Three.js upgrade](F16-threejs-upgrade/task.md)
