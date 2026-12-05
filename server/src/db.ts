@@ -11,6 +11,18 @@ export function visitRequests(db: Db): Collection<VisitRequestDoc> {
   return db.collection<VisitRequestDoc>('visitRequests');
 }
 
+/** One visitor's request count for one rate limit. The _id is the limit's name and the visitor's IP. */
+export interface RateLimitDoc {
+  _id: string;
+  hits: number;
+  /** When the count starts again. The TTL index deletes the entry soon after. */
+  resetAt: Date;
+}
+
+export function rateLimits(db: Db): Collection<RateLimitDoc> {
+  return db.collection<RateLimitDoc>('rateLimits');
+}
+
 /** One client for the whole process. Operations fail after 3 seconds when MongoDB is down. */
 export async function connect(uri: string): Promise<{ client: MongoClient; db: Db }> {
   const client = new MongoClient(uri, { serverSelectionTimeoutMS: 3000 });
@@ -27,4 +39,6 @@ export async function ensureIndexes(db: Db): Promise<void> {
     { createdAt: 1 },
     { expireAfterSeconds: VISIT_REQUEST_TTL_S },
   );
+  // Expired counts are ignored when read, so the TTL monitor's delay does not matter.
+  await rateLimits(db).createIndex({ resetAt: 1 }, { expireAfterSeconds: 0 });
 }

@@ -4,8 +4,8 @@ import { pino } from 'pino';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app';
-import { ensureIndexes, VISIT_REQUEST_TTL_S, visitRequests } from '../src/db';
-import { connectTestDb, testApp } from './helpers';
+import { ensureIndexes, rateLimits, VISIT_REQUEST_TTL_S, visitRequests } from '../src/db';
+import { connectTestDb, testApp, testLog } from './helpers';
 
 let client: MongoClient;
 let db: Db;
@@ -20,6 +20,8 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await visitRequests(db).deleteMany({});
+  // Counts are kept in the database now, so each test starts with none.
+  await rateLimits(db).deleteMany({});
 });
 
 afterAll(async () => {
@@ -87,6 +89,25 @@ describe('POST /api/visit-requests', () => {
     expect(res.status).toBe(429);
     expect(ApiError.parse(res.body).error.code).toBe('rate_limited');
     expect(await visitRequests(db).countDocuments()).toBe(5);
+  });
+
+  it('counts across copies of the server, as on Vercel', async () => {
+    for (let i = 0; i < 5; i++) {
+      expect((await send(valid, testApp(db))).status).toBe(201);
+    }
+    expect((await send(valid, testApp(db))).status).toBe(429);
+  });
+
+  it('counts each visitor separately', async () => {
+    // Behind one proxy, as in production, the IP comes from X-Forwarded-For.
+    const app = createApp({ db, log: testLog, trustProxy: 1 });
+    const from = (ip: string) =>
+      request(app).post('/api/visit-requests').set('X-Forwarded-For', ip).send(valid);
+    for (let i = 0; i < 5; i++) {
+      expect((await from('203.0.113.1')).status).toBe(201);
+    }
+    expect((await from('203.0.113.1')).status).toBe(429);
+    expect((await from('203.0.113.2')).status).toBe(201);
   });
 
   it('keeps the name and email out of the logs', async () => {
