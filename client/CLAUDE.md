@@ -18,6 +18,10 @@ Read `AGENTS.md` here too. Next.js writes it, and it points to the docs for the 
 
 Carpet pages are generated at build time for the four ids, and any other id is a 404.
 
+## Vercel
+
+The client's Vercel project has `client` as its root directory, so Vercel runs the install there. npm then installs only this workspace's packages and skips the root's dev dependencies (TypeScript, `@types/node`, Vitest), and `next build` fails its type check. `vercel.json` makes the install include the root.
+
 ## Folders
 
 ```
