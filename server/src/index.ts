@@ -15,7 +15,8 @@ const log = createLogger(env);
 const { client, db } = await connect(env.MONGODB_URI);
 await ensureIndexes(db);
 
-const app = createApp({ db, log, trustProxy: env.TRUST_PROXY });
+// Locally nothing sits in front of Express, so a visitor's X-Forwarded-For is ignored.
+const app = createApp({ db, log, trustProxy: env.TRUST_PROXY ?? 0 });
 const server = app.listen(env.PORT, () => {
   log.info({ port: env.PORT }, 'server listening');
 });
