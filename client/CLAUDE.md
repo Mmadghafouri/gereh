@@ -93,6 +93,10 @@ Every effect that creates a scene, observer or listener returns a cleanup that r
 
 `/api/*` is forwarded to the Express server by a rewrite in `next.config.ts`, using `API_URL` from `.env.local`, or `http://localhost:4000` when it is unset. Next.js reads it when building, so a change needs a rebuild. Components call `lib/api.ts`, which checks every response against the schemas in `@gereh/shared`. No route handlers or server actions here: the API belongs to `server/`.
 
+## Security policy
+
+`next.config.ts` sends a content security policy on every page: scripts, styles, fonts, images, workers and `/api` come only from the site itself. Inline scripts and styles are allowed because Next.js writes them; nonces would end static pages. Anything new from another address, or a worker from a `blob:` URL, is blocked until the policy allows it. The e2e tests fail on the console error a block causes.
+
 ## Text from outside
 
 Anything a visitor typed is rendered as React text, never with `dangerouslySetInnerHTML`.

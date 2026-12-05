@@ -46,6 +46,17 @@ for (const viewport of WIDTHS) {
   });
 }
 
+test('every page sends a content security policy that allows only the site itself', async ({
+  request,
+}) => {
+  for (const path of ['/', ...PAGES]) {
+    const policy = (await request.get(path)).headers()['content-security-policy'];
+    expect(policy, path).toContain("default-src 'self'");
+    expect(policy, path).toContain("frame-ancestors 'none'");
+    expect(policy, path).not.toContain('unsafe-eval');
+  }
+});
+
 test('from a carpet page, in a chosen dye, to a sent visit request', async ({ page }) => {
   const sent: unknown[] = [];
   await page.route('**/api/visit-requests', async (route) => {
