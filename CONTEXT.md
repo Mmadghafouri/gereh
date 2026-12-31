@@ -50,7 +50,7 @@ English or Persian. English pages keep the site's addresses; Persian ones are th
 _Avoid_: Locale (outside Next.js's own terms), translation (for a page)
 
 **Language switch**:
-The link beside the brand that goes to the same page in the other language, named in that language: "فارسی" or "English".
+"EN | فا" at the header's end: the page's own language underlined, and the other a link to the same page in that language.
 
 ### The home page
 

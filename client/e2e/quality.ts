@@ -37,8 +37,8 @@ export const WIDTHS = [
   { width: 1280, height: 900 },
 ] as const;
 
-/** What may stay in Latin letters on a Persian page: the shop's address and the switch's name. */
-export const LATIN_ALLOWED = ['hello@example.com', 'English'];
+/** What may stay in Latin letters on a Persian page: the shop's address and the switch's EN. */
+export const LATIN_ALLOWED = ['hello@example.com', 'EN', 'English'];
 
 /**
  * The words with Latin letters that a visitor meets on the page: in its title and its visible

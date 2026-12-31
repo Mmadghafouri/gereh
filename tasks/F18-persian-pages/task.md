@@ -37,7 +37,7 @@ The whole site in Persian as well as English. English stays at today's addresses
 
 **The switch**
 
-- Both headers, the home page's and the inner pages', get a language switch beside the brand: "فارسی" on English pages and "English" on Persian ones. It links to the same page in the other language, with `lang` and `hreflang` on the link, and keeps `?dye=` on a carpet page. Its 44px touch area overlaps the lines around it, so the header keeps its height.
+- Both headers, the home page's and the inner pages', get a language switch at their end: "EN | فا", the page's own language underlined and the other a link to the same page in that language, read out as "English" or "فارسی", with `lang` and `hreflang` on the link. It keeps `?dye=` on a carpet page. On phones it shares the brand's line, so the page links keep a line of their own and the header its height.
 
 **Metadata**
 
@@ -81,11 +81,11 @@ Made at the start of F18, the same day, with the owner.
 
 - Routes: a route group per language, each with its own root layout, rather than one `app/[lang]` tree with a rewrite for English.
 - The home page's hero text stays on the left in Persian, so the 3D scenes need no new framing.
-- The language switch sits beside the brand, not at the end of the page links: there, on phones, it wrapped the inner pages' header onto a third line, and on wide screens it moved the links.
+- The language switch is an "EN | فا" toggle at the header's end, the owner's choice among a toggle, a dropdown, a filled button and a globe. It was first "فارسی" at the end of the page links, where on phones it wrapped the inner pages' header onto a third line, then beside the brand, then a bordered button. On phones it shares the brand's line.
 
 ## Results
 
-**English unchanged.** Every English page was screenshotted from a production build before any change and again at the end, at 375px and 1280px. Every page is the same size as before, and the only pixels that differ are the 39 × 15 px of "فارسی" beside the brand. On the home page the 3D scene was masked, and its size is unchanged too. The pixel comparisons with the demo (`loom.spec.ts`, `scenes.spec.ts`) pass as before.
+**English unchanged but for the switch.** Every English page was screenshotted from a production build before any change and compared once the pages were built, at 375px and 1280px, with the switch as plain text beside the brand: every page was the same size, and the only pixels that differed were the 39 × 15 px of "فارسی". The switch then became the "EN | فا" toggle at the header's end. The headers keep their height at both widths; at 1280px the page links move left to make room for it. The pixel comparisons with the demo (`loom.spec.ts`, `scenes.spec.ts`) pass as before.
 
 **Tests.** 289 end-to-end tests pass, the new `e2e/persian.spec.ts` and the Persian home checks in `e2e/home.spec.ts` among them, and 86 unit tests. `shared/src/lang.test.ts` walks every Persian text and fails on any Latin letter. Removing the Persian `upClose` from `pages.ts` fails the typecheck with "Property 'upClose' is missing".
 
@@ -102,7 +102,7 @@ These are far above F14's (78 and 84). F14 did not record its Lighthouse version
 
 ## Changes from the plan
 
-- The language switch sits beside the brand, not at the end of the page links (see the decisions above). Its touch area overlaps the lines around it, so the header keeps its height on phones.
+- The language switch is an "EN | فا" toggle at the header's end (see the decisions above). The short "فا" gets a wider touch area than it shows, and on English pages, which load no Persian font, a system face a little larger than the text around it.
 - The safe-area padding of `.wrap` stays left and right, and so do pictures: the carpets, the 3D scenes, the room drawing, the towns map and the home page's hero. The map stays a left-to-right SVG, with its Persian labels set right to left and their anchors flipped, so each label keeps its place.
 - Base UI's slider needs to be told the direction, so `LangProvider` wraps every page in Base UI's `DirectionProvider`.
 - The Persian share images put the carpet on the right, the start of a right-to-left line.

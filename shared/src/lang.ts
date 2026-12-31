@@ -2,8 +2,11 @@
 export const langs = ['en', 'fa'] as const;
 export type Lang = (typeof langs)[number];
 
-/** Each language's name in itself, for the language switch. */
+/** Each language's name in itself, read out by the language switch. */
 export const langNames: Record<Lang, string> = { en: 'English', fa: 'فارسی' };
+
+/** Each language's short name in itself, shown by the language switch: EN | فا. */
+export const langCodes: Record<Lang, string> = { en: 'EN', fa: 'فا' };
 
 /** Keys whose values are not words, which a translation keeps exactly: addresses and ids. */
 type Fixed = 'href' | 'id' | 'carpetId' | 'dyeId';

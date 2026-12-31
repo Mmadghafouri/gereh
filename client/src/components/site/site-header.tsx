@@ -3,17 +3,17 @@ import { LangLink } from './lang-link';
 import { LangSwitch } from './lang-switch';
 import { NavLinks } from './nav-links';
 
-/** The inner pages' header: the brand and the language switch, then the five pages. */
+/**
+ * The inner pages' header: the brand, the five pages, and the language switch at the end. On
+ * phones the switch shares the brand's line and the pages wrap below, as they did without it.
+ */
 export function SiteHeader({ lang }: { lang: Lang }) {
   return (
-    <header className="wrap flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 py-[1.6rem]">
-      <div className="flex items-baseline gap-x-6">
-        <LangLink className="brand" href="/">
-          {brand[lang]}
-        </LangLink>
-        {/* Its touch area overlaps the lines around it, so the brand's line keeps its height. */}
-        <LangSwitch className="link-underline -mt-2 -mb-3" />
-      </div>
+    <header className="wrap flex flex-wrap items-baseline gap-x-8 gap-y-2 py-[1.6rem]">
+      <LangLink className="brand me-auto" href="/">
+        {brand[lang]}
+      </LangLink>
+      <LangSwitch className="sm:order-last" />
       <NavLinks />
     </header>
   );

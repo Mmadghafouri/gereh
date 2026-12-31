@@ -67,6 +67,13 @@
     --font-display: var(--font-vazirmatn), Tahoma, sans-serif;
     --font-body: var(--font-vazirmatn), Tahoma, sans-serif;
   }
+  /* Persian on an English page, which loads no Persian font, such as the switch's "فا": a system
+     face that has it, larger, since Persian letters run small beside Latin ones. Same line height. */
+  html:lang(en) :lang(fa) {
+    font-family: Tahoma, 'Geeza Pro', sans-serif;
+    font-size: 1.15em;
+    line-height: calc(1.55em / 1.15);
+  }
   body {
     background: var(--color-stone);
     color: var(--color-ink);
