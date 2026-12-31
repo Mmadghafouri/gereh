@@ -98,7 +98,7 @@ Pair-programmed with Claude Code, Anthropic's coding agent. The work went task b
 
 ## What I would do next
 
-Ship less JavaScript to the home page. Lighthouse loses its points on the home page to time spent running scripts as the page starts, not to the 3D scene, which runs in its worker. The biggest pieces after React are `tailwind-merge` and Zod, which the home page loads only to merge class names and check ids.
+Ship less JavaScript to the home page. Lighthouse loses its points on the home page to time spent running scripts as the page starts, not to the 3D scene, which runs in its worker. Zod is already gone from it (its JavaScript went from 347 KB to 239 KB). The biggest piece left after React is `tailwind-merge`, which the home page loads only to merge class names.
 
 ## Known limits
 

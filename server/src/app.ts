@@ -26,7 +26,7 @@ export function createApp({ db, log, trustProxy }: AppDeps): Express {
     pinoHttp({
       logger: log,
       genReqId: () => randomUUID(),
-      // Only method and path: headers can hold the admin token, and bodies can hold emails.
+      // Only method and path: headers carry the visitor's IP address, and bodies can hold emails.
       serializers: {
         req: (req: { id: string; method: string; url: string }) => ({
           id: req.id,

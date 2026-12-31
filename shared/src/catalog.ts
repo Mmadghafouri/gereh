@@ -1,4 +1,5 @@
-import { carpetIds, type CarpetId, type DyeId } from './ids';
+import { carpetIds } from './id-lists';
+import type { CarpetId, DyeId } from './ids';
 
 export interface Carpet {
   id: CarpetId;

@@ -64,4 +64,4 @@ Dye ids: `madder`, `indigo`, `turquoise`, `weld` (shown as "weld gold"). Every c
 
 ## Secrets
 
-Keys live in `server/.env` and `client/.env.local`, which git ignores. Each folder has an `.env.example` listing every variable: add new ones there too. The browser talks only to our own `/api`, and the AI key never leaves the server.
+Keys live in `server/.env` and `client/.env.local`, which git ignores. Each folder has an `.env.example` listing every variable: add new ones there too. The browser talks only to our own `/api`, and the database connection string never leaves the server.

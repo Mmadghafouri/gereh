@@ -56,7 +56,12 @@ await writeFile(
 await mkdir(output, { recursive: true });
 await writeFile(
   `${output}/config.json`,
-  json({ version: 3, routes: [{ src: '/(.*)', dest: '/index' }] }),
+  json({
+    version: 3,
+    routes: [{ src: '/(.*)', dest: '/index' }],
+    // Atlas pauses a free cluster after 30 days with no connections; this weekly check connects.
+    crons: [{ path: '/api/health', schedule: '0 9 * * 1' }],
+  }),
 );
 
 console.log(`Built ${func}`);
