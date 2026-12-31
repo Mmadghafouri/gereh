@@ -2,7 +2,7 @@ import { towns } from '@gereh/shared';
 import { describe, expect, it } from 'vitest';
 import { mapPoint, roundedKm } from './map';
 
-const town = (name: string) => towns.find((t) => t.name === name)!;
+const town = (name: string) => towns.en.find((t) => t.name === name)!;
 
 describe('the towns map', () => {
   it('shows Tabriz to Kashan as 650 km, as the demo does', () => {

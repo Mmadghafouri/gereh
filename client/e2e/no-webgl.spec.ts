@@ -12,9 +12,9 @@ test('a drawn carpet stands in for the scene, the views are hidden, and the rest
 }) => {
   await page.route(/turbopack-worker/, (route) => route.abort());
   await page.goto('/');
-  const carpet = page.getByRole('img', { name: homePage.scenes.flat });
+  const carpet = page.getByRole('img', { name: homePage.en.scenes.flat });
   await expect(carpet).toBeVisible();
-  await expect(page.getByRole('group', { name: homePage.viewsLabel })).toBeHidden();
+  await expect(page.getByRole('group', { name: homePage.en.viewsLabel })).toBeHidden();
   await expect(page.locator('#top canvas')).toHaveCount(1);
 
   // The drawn carpet follows the dye and the rail.

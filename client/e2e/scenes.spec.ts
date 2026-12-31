@@ -30,12 +30,12 @@ type Step = {
  * view and every dye, in both scenes. SCENES_FULL=1 shows every step in every dye.
  */
 const plan: Step[][] = process.env.SCENES_FULL
-  ? dyes.map((dye) =>
+  ? dyes.en.map((dye) =>
       STEPS.map(([scene, view]) => ({ dye, scene, view, label: `${scene}, ${view}, ${dye.id}` })),
     )
   : [
       STEPS.map(([scene, view], i) => {
-        const dye = dyes[i % dyes.length]!;
+        const dye = dyes.en[i % dyes.en.length]!;
         return { dye, scene, view, label: `${scene}, ${view}, ${dye.id}` };
       }),
     ];
@@ -120,11 +120,11 @@ async function sceneFrames(page: Page, url: string, steps: Step[]) {
   const frames: string[] = [];
   for (const { dye, scene, view } of steps) {
     await press(page, dye.name);
-    await press(page, homePage.views[view]);
+    await press(page, homePage.en.views[view]);
     if (legacy) frames.push(await nextLegacyFrame(page));
     else {
       // A scene shows once it has drawn: wait for it, then read its next frame.
-      await expect(shownScene(page)).toHaveAttribute('aria-label', homePage.scenes[scene], {
+      await expect(shownScene(page)).toHaveAttribute('aria-label', homePage.en.scenes[scene], {
         timeout: 60_000,
       });
       frames.push(await nextSceneFrame(page));
@@ -275,13 +275,13 @@ for (const path of PATHS)
     test('each scene is built once, and both are freed on leaving', async ({ page }) => {
       await page.addInitScript(countWebgl);
       await page.goto('/');
-      await expect(shownScene(page)).toHaveAttribute('aria-label', homePage.scenes.yard, {
+      await expect(shownScene(page)).toHaveAttribute('aria-label', homePage.en.scenes.yard, {
         timeout: 60_000,
       });
-      const views = page.getByRole('group', { name: homePage.viewsLabel });
+      const views = page.getByRole('group', { name: homePage.en.viewsLabel });
       for (const view of ['room', 'yard', 'room', 'yard'] as const) {
-        await press(page, homePage.views[view]);
-        await expect(shownScene(page)).toHaveAttribute('aria-label', homePage.scenes[view], {
+        await press(page, homePage.en.views[view]);
+        await expect(shownScene(page)).toHaveAttribute('aria-label', homePage.en.scenes[view], {
           timeout: 60_000,
         });
       }
@@ -326,7 +326,7 @@ for (const path of PATHS)
       expect(made - lost).toBeLessThanOrEqual(2);
       // And the scene still draws.
       const frame = await nextSceneFrame(page);
-      await press(page, homePage.views.carpet);
+      await press(page, homePage.en.views.carpet);
       expect(await nextSceneFrame(page)).not.toBe(frame);
     });
   });

@@ -43,6 +43,15 @@ _Avoid_: Color picker, dye picker
 A full-width section in the chosen dye's chip color, with a heading, a line of text and a link.
 _Avoid_: Banner, words section
 
+### Languages
+
+**Language**:
+English or Persian. English pages keep the site's addresses; Persian ones are the same addresses under `/fa`, read right to left. A page's language sets its text, its direction and its font.
+_Avoid_: Locale (outside Next.js's own terms), translation (for a page)
+
+**Language switch**:
+The link beside the brand that goes to the same page in the other language, named in that language: "فارسی" or "English".
+
 ### The home page
 
 **Scene**:

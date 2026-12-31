@@ -16,6 +16,7 @@ Fictional shoppers. The real readers are people hiring for full-stack and produc
 
 1. **The site, rebuilt.** Every page of the demo in `legacy/`, in Next.js, looking and behaving the same. `docs/parity.md` lists what that means.
 2. **Visit request.** "Plan a visit" opens `/visit?carpet=…&dye=…` with the carpet and dye filled in. Sending it saves a request.
+3. **In Persian too.** Every page has a Persian copy under `/fa`, right to left, and a link beside the brand goes to the same page in the other language. The API and the data are the same in both: a visit request is saved the same way in either language.
 
 ## How it fits together
 

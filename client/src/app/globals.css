@@ -62,6 +62,11 @@
     min-width: 0;
     border-color: var(--color-line);
   }
+  /* Persian pages set every text in Vazirmatn: Marcellus and Figtree have no Persian letters. */
+  html:lang(fa) {
+    --font-display: var(--font-vazirmatn), Tahoma, sans-serif;
+    --font-body: var(--font-vazirmatn), Tahoma, sans-serif;
+  }
   body {
     background: var(--color-stone);
     color: var(--color-ink);
@@ -135,6 +140,10 @@
   &:hover,
   &[aria-current] {
     background-size: 100% 1px;
+  }
+  /* Right to left, the underline grows from the right. */
+  &:dir(rtl) {
+    background-position-x: 100%;
   }
 }
 

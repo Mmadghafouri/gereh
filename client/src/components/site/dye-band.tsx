@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { LangLink } from './lang-link';
 
 interface DyeBandProps {
   heading: string;
@@ -15,9 +15,9 @@ export function DyeBand({ heading, text, link }: DyeBandProps) {
         <h2 className="max-w-[20ch] text-[clamp(1.9rem,1.2rem+3.1vw,3.9rem)]">{heading}</h2>
         <p className="max-w-[44ch] text-s2">{text}</p>
         {link && (
-          <Link className="link" href={link.href}>
+          <LangLink className="link" href={link.href}>
             {link.label}
-          </Link>
+          </LangLink>
         )}
       </div>
     </section>

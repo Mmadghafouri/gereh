@@ -3,6 +3,7 @@
 import { carpets, formatSize } from '@gereh/shared';
 import type { CSSProperties } from 'react';
 import { CarpetCanvas } from '@/components/carpet/carpet-canvas';
+import { useLang } from '@/lib/lang';
 import { railDetail } from '@/lib/loom';
 import { useCarpetChoice } from './carpet-choice';
 
@@ -12,9 +13,10 @@ import { useCarpetChoice } from './carpet-choice';
  */
 export function CarpetRail() {
   const { chooseCarpet } = useCarpetChoice();
+  const lang = useLang();
   return (
     <div className="flex items-end justify-between gap-8 [--m:clamp(96px,13.4vw,168px)] max-md:grid max-md:grid-cols-[1fr_1fr] max-md:gap-x-6 max-md:gap-y-12 max-md:[--m:min(19.5vw,130px)]">
-      {carpets.map((carpet) => (
+      {carpets[lang].map((carpet) => (
         <button
           key={carpet.id}
           type="button"
@@ -23,7 +25,7 @@ export function CarpetRail() {
             document.getElementById('top')?.scrollIntoView();
           }}
           style={{ '--w': carpet.widthM, '--h': carpet.lengthM } as CSSProperties}
-          className="group grid min-w-auto cursor-pointer justify-items-start gap-[1.1rem] text-left leading-[1.35]"
+          className="group grid min-w-auto cursor-pointer justify-items-start gap-[1.1rem] text-start leading-[1.35]"
         >
           <CarpetCanvas
             carpetId={carpet.id}
@@ -36,7 +38,7 @@ export function CarpetRail() {
               {carpet.name}
             </b>
             <span className="block text-soft tabular-nums">
-              {`${carpet.town}, ${formatSize(carpet)}`}
+              {`${carpet.town}, ${formatSize(carpet, lang)}`}
             </span>
           </span>
         </button>

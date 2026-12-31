@@ -13,8 +13,10 @@ import {
   visitPage,
   type CarpetId,
   type DyeId,
+  type Lang,
 } from '@gereh/shared';
 import type { Metadata } from 'next';
+import { pathIn } from './paths';
 
 /** Every page that has its own share image, by the name of its image file in public/og/. */
 export const shareCardIds = [
@@ -49,12 +51,12 @@ function isCarpetId(id: ShareCardId): id is CarpetId {
   return (carpetIds as readonly string[]).includes(id);
 }
 
-/** What a page's share image and description say. */
-export function shareCard(id: ShareCardId): ShareCard {
+/** What a page's share image and description say, in `lang`. */
+export function shareCard(id: ShareCardId, lang: Lang): ShareCard {
   if (isCarpetId(id)) {
-    const carpet = carpetById(id);
+    const carpet = carpetById(id, lang);
     return {
-      title: carpetPage.title(carpet.name),
+      title: carpetPage[lang].title(carpet.name),
       description: carpet.lede,
       heading: carpet.name,
       line: carpet.town,
@@ -63,30 +65,55 @@ export function shareCard(id: ShareCardId): ShareCard {
     };
   }
   // An inner page's name, as the header shows it.
-  const name = (page: string) => pageLinks.find((link) => link.href === `/${page}`)?.label ?? page;
+  const name = (page: string) =>
+    pageLinks[lang].find((link) => link.href === `/${page}`)?.label ?? page;
+  const titles = pageTitles[lang];
   const pages = {
-    home: { title: pageTitles.home, description: homePage.text, heading: homePage.heading },
+    home: { title: titles.home, description: homePage[lang].text, heading: homePage[lang].heading },
     collection: {
-      title: pageTitles.collection,
-      description: collectionPage.lede,
+      title: titles.collection,
+      description: collectionPage[lang].lede,
       heading: name('collection'),
     },
-    craft: { title: pageTitles.craft, description: craftPage.lede, heading: name('craft') },
-    towns: { title: pageTitles.towns, description: townsPage.lede, heading: name('towns') },
-    care: { title: pageTitles.care, description: carePage.lede, heading: name('care') },
-    visit: { title: pageTitles.visit, description: visitPage.lede, heading: name('visit') },
+    craft: { title: titles.craft, description: craftPage[lang].lede, heading: name('craft') },
+    towns: { title: titles.towns, description: townsPage[lang].lede, heading: name('towns') },
+    care: { title: titles.care, description: carePage[lang].lede, heading: name('care') },
+    visit: { title: titles.visit, description: visitPage[lang].lede, heading: name('visit') },
   } satisfies Record<Exclude<ShareCardId, CarpetId>, Omit<ShareCard, 'carpetId' | 'dye'>>;
   return { ...pages[id], ...toranj };
 }
 
-/** A page's title, description and share image, for Next.js metadata. */
-export function pageMetadata(id: ShareCardId): Metadata {
-  const { title, description } = shareCard(id);
-  const images = [{ url: `/og/${id}.png`, ...SHARE_IMAGE, alt: title }];
+/** A page's English address. */
+function pagePath(id: ShareCardId): string {
+  if (id === 'home') return '/';
+  return isCarpetId(id) ? `/carpets/${id}` : `/${id}`;
+}
+
+/** A share image's file in public/: og/{page}.png in English, og/fa/{page}.png in Persian. */
+export function shareImagePath(id: ShareCardId, lang: Lang): string {
+  return lang === 'en' ? `/og/${id}.png` : `/og/${lang}/${id}.png`;
+}
+
+/**
+ * A page's title, description and share image in `lang`, and the address of its copy in each
+ * language, for Next.js metadata.
+ */
+export function pageMetadata(id: ShareCardId, lang: Lang): Metadata {
+  const { title, description } = shareCard(id, lang);
+  const images = [{ url: shareImagePath(id, lang), ...SHARE_IMAGE, alt: title }];
+  const path = pagePath(id);
   return {
     title,
     description,
-    openGraph: { type: 'website', siteName: brand, title, description, images },
+    alternates: { languages: { en: path, fa: pathIn('fa', path) } },
+    openGraph: {
+      type: 'website',
+      siteName: brand[lang],
+      locale: lang === 'fa' ? 'fa_IR' : 'en_US',
+      title,
+      description,
+      images,
+    },
     twitter: { card: 'summary_large_image', title, description, images },
   };
 }

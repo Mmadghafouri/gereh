@@ -3,7 +3,14 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { dyes } from '@gereh/shared';
 import { expect, test, type Page } from '@playwright/test';
-import { accessibilityProblems, sidewaysOverflow, watchConsole, WIDTHS } from './quality';
+import {
+  accessibilityProblems,
+  LATIN_ALLOWED,
+  latinWords,
+  sidewaysOverflow,
+  watchConsole,
+  WIDTHS,
+} from './quality';
 
 const LEGACY_HOME = pathToFileURL(path.resolve(__dirname, '../../legacy/site/index.html')).href;
 
@@ -72,7 +79,7 @@ test.describe('the loom section', () => {
     await page.route(/three\.min\.js/, (route) => route.abort());
     await page.goto(LEGACY_HOME, { waitUntil: 'domcontentloaded' });
     const old: string[] = [];
-    for (const dye of dyes) {
+    for (const dye of dyes.en) {
       await page.getByRole('button', { name: dye.name, exact: true }).click();
       for (const share of SHARES) {
         await scrollLoom(page, share);
@@ -82,7 +89,7 @@ test.describe('the loom section', () => {
 
     await page.goto('/');
     let i = 0;
-    for (const dye of dyes) {
+    for (const dye of dyes.en) {
       await page.getByRole('button', { name: dye.name, exact: true }).click();
       for (const share of SHARES) {
         await scrollLoom(page, share);
@@ -170,5 +177,27 @@ for (const viewport of WIDTHS) {
       expect(await sidewaysOverflow(page)).toBe(0);
       expect(messages).toEqual([]);
     });
+
+    test('in Persian, is right to left, loads cleanly, fits the width and passes axe', async ({
+      page,
+    }) => {
+      const messages = watchConsole(page);
+      await page.goto('/fa');
+      await page.waitForLoadState('networkidle');
+      await expect(page.locator('html')).toHaveAttribute('lang', 'fa');
+      await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+      expect(await latinWords(page, LATIN_ALLOWED)).toEqual([]);
+      expect(await accessibilityProblems(page)).toEqual([]);
+      expect(await sidewaysOverflow(page)).toBe(0);
+      expect(messages).toEqual([]);
+    });
   });
 }
+
+test('the home page switches to Persian and back', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'فارسی' }).click();
+  await expect(page).toHaveURL('/fa');
+  await page.getByRole('link', { name: 'English' }).click();
+  await expect(page).toHaveURL('/');
+});

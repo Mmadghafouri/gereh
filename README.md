@@ -18,6 +18,7 @@ The shop is not real. The site says so in its footer ("Design demo").
 - **Carpets drawn knot by knot** on a canvas, from the same pattern code as the demo. Hovering or tapping a carpet shows its knots up close.
 - **Two 3D scenes** on the home page, a yard and a room, in Three.js. Four views: the yard, the room, the carpet and the weave.
 - **Visit requests.** "Arrange a visit" opens the visit form with the carpet and dye filled in. Sending it saves the request in MongoDB. If the server is down, the visitor still gets the message to copy, as the demo did.
+- **In Persian too.** Every page has a Persian copy under `/fa`, right to left in Vazirmatn, with Persian digits and its own share images. The English and Persian text sit side by side in `shared/`, and TypeScript rejects a Persian text with a string missing.
 
 ## Stack, and why
 

@@ -36,3 +36,23 @@ export const WIDTHS = [
   { width: 375, height: 812 },
   { width: 1280, height: 900 },
 ] as const;
+
+/** What may stay in Latin letters on a Persian page: the shop's address and the switch's name. */
+export const LATIN_ALLOWED = ['hello@example.com', 'English'];
+
+/**
+ * The words with Latin letters that a visitor meets on the page: in its title and its visible
+ * text, and in the labels, titles, text alternatives and placeholders read out or shown on hover.
+ * The words in `allowed` are left out.
+ */
+export function latinWords(page: Page, allowed: readonly string[]): Promise<string[]> {
+  return page.evaluate((allowed) => {
+    const attributes = ['aria-label', 'title', 'alt', 'placeholder'];
+    const texts = [document.title, document.body.innerText];
+    for (const el of document.body.querySelectorAll('*')) {
+      for (const name of attributes) texts.push(el.getAttribute(name) ?? '');
+    }
+    const words = texts.join(' ').split(/\s+/);
+    return [...new Set(words.filter((w) => /[A-Za-z]/.test(w) && !allowed.includes(w)))];
+  }, allowed);
+}

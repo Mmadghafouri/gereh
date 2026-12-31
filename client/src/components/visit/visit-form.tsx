@@ -6,9 +6,10 @@ import {
   composeVisitMessage,
   dyes,
   visitPage,
-  VisitRequest,
+  visitRequestIn,
   type CarpetId,
   type DyeId,
+  type VisitRequest,
   type VisitRequestInput,
 } from '@gereh/shared';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
@@ -19,6 +20,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { sendVisitRequest } from '@/lib/api';
+import { useLang } from '@/lib/lang';
 
 type Status =
   | { kind: 'editing' }
@@ -55,13 +57,14 @@ function Field({
   );
 }
 
-const { fields, placeholders } = visitPage;
-
 /**
  * Asks for a viewing. The fields are checked with the API's own schema, and a sent request is
  * saved. If sending fails, the demo's message and copy button take over.
  */
 export function VisitForm({ carpetId, dyeId }: { carpetId?: CarpetId; dyeId?: DyeId }) {
+  const lang = useLang();
+  const t = visitPage[lang];
+  const { fields, placeholders } = t;
   const blank: VisitRequestInput = {
     name: '',
     email: '',
@@ -78,11 +81,11 @@ export function VisitForm({ carpetId, dyeId }: { carpetId?: CarpetId; dyeId?: Dy
     reset,
     formState: { errors, isSubmitting },
   } = useForm<VisitRequestInput, unknown, VisitRequest>({
-    resolver: zodResolver(VisitRequest),
+    resolver: zodResolver(visitRequestIn[lang]),
     defaultValues: blank,
   });
   const [status, setStatus] = useState<Status>({ kind: 'editing' });
-  const [said, setSaid] = useState<string>(visitPage.demoNote);
+  const [said, setSaid] = useState<string>(t.demoNote);
   const messageRef = useRef<HTMLTextAreaElement>(null);
   const thanksRef = useRef<HTMLParagraphElement>(null);
 
@@ -96,15 +99,18 @@ export function VisitForm({ carpetId, dyeId }: { carpetId?: CarpetId; dyeId?: Dy
       setStatus({ kind: 'sent', name: request.name });
     } catch {
       const { name, carpetId: carpet, when, room, note } = getValues();
-      const message = composeVisitMessage({
-        name: name ?? '',
-        carpet: carpet || '',
-        when: when ?? '',
-        room: room ?? '',
-        note: note ?? '',
-      });
+      const message = composeVisitMessage(
+        {
+          name: name ?? '',
+          carpet: carpet || '',
+          when: when ?? '',
+          room: room ?? '',
+          note: note ?? '',
+        },
+        lang,
+      );
       setStatus({ kind: 'failed', message });
-      setSaid(visitPage.sendFailed);
+      setSaid(t.sendFailed);
     }
   };
 
@@ -112,9 +118,9 @@ export function VisitForm({ carpetId, dyeId }: { carpetId?: CarpetId; dyeId?: Dy
     if (status.kind !== 'failed') return;
     try {
       await navigator.clipboard.writeText(status.message);
-      setSaid(visitPage.copied);
+      setSaid(t.copied);
     } catch {
-      setSaid(visitPage.copyFailed);
+      setSaid(t.copyFailed);
       // Selected for copying by hand.
       messageRef.current?.focus();
       messageRef.current?.select();
@@ -124,17 +130,17 @@ export function VisitForm({ carpetId, dyeId }: { carpetId?: CarpetId; dyeId?: Dy
   const startAgain = () => {
     reset(blank);
     setStatus({ kind: 'editing' });
-    setSaid(visitPage.demoNote);
+    setSaid(t.demoNote);
   };
 
   if (status.kind === 'sent') {
     return (
       <div className="grid justify-items-start gap-[1.3rem]">
-        <h2>{visitPage.formHeading}</h2>
+        <h2>{t.formHeading}</h2>
         <p ref={thanksRef} tabIndex={-1} role="status" className="text-s2 outline-none">
-          {visitPage.thanks(status.name)}
+          {t.thanks(status.name)}
         </p>
-        <Button onClick={startAgain}>{visitPage.sendAnother}</Button>
+        <Button onClick={startAgain}>{t.sendAnother}</Button>
       </div>
     );
   }
@@ -152,20 +158,29 @@ export function VisitForm({ carpetId, dyeId }: { carpetId?: CarpetId; dyeId?: Dy
       }
     >
       <div className="grid gap-[1.3rem]">
-        <h2>{visitPage.formHeading}</h2>
+        <h2>{t.formHeading}</h2>
         <Field label={fields.name} error={errors.name}>
           {(aria) => <Input autoComplete="name" {...aria} {...register('name')} />}
         </Field>
         <Field label={fields.email} error={errors.email}>
-          {(aria) => <Input type="email" autoComplete="email" {...aria} {...register('email')} />}
+          {(aria) => (
+            <Input
+              type="email"
+              autoComplete="email"
+              // An address reads left to right, in a Persian page too.
+              dir="ltr"
+              {...aria}
+              {...register('email')}
+            />
+          )}
         </Field>
         <Field label={fields.carpet} error={errors.carpetId}>
           {(aria) => (
             <NativeSelect defaultValue={blank.carpetId ?? ''} {...aria} {...register('carpetId')}>
-              <NativeSelectOption value="">{visitPage.notSure}</NativeSelectOption>
-              {carpets.map((carpet) => (
+              <NativeSelectOption value="">{t.notSure}</NativeSelectOption>
+              {carpets[lang].map((carpet) => (
                 <NativeSelectOption key={carpet.id} value={carpet.id}>
-                  {visitPage.carpetOption(carpet.name, carpet.town)}
+                  {t.carpetOption(carpet.name, carpet.town)}
                 </NativeSelectOption>
               ))}
             </NativeSelect>
@@ -174,8 +189,8 @@ export function VisitForm({ carpetId, dyeId }: { carpetId?: CarpetId; dyeId?: Dy
         <Field label={fields.dye} error={errors.dyeId}>
           {(aria) => (
             <NativeSelect defaultValue={blank.dyeId ?? ''} {...aria} {...register('dyeId')}>
-              <NativeSelectOption value="">{visitPage.notSure}</NativeSelectOption>
-              {dyes.map((dye) => (
+              <NativeSelectOption value="">{t.notSure}</NativeSelectOption>
+              {dyes[lang].map((dye) => (
                 <NativeSelectOption key={dye.id} value={dye.id}>
                   {dye.name}
                 </NativeSelectOption>
@@ -193,7 +208,7 @@ export function VisitForm({ carpetId, dyeId }: { carpetId?: CarpetId; dyeId?: Dy
           {(aria) => <Input {...aria} {...register('note')} />}
         </Field>
         <Button type="submit" disabled={isSubmitting} className="justify-self-start">
-          {visitPage.send}
+          {t.send}
         </Button>
         <p className="text-soft" role="status">
           {said}
@@ -210,7 +225,7 @@ export function VisitForm({ carpetId, dyeId }: { carpetId?: CarpetId; dyeId?: Dy
             />
           </Label>
           <Button type="button" onClick={copy} className="justify-self-start">
-            {visitPage.copy}
+            {t.copy}
           </Button>
         </div>
       )}

@@ -9,6 +9,6 @@ describe('knotsDrawn', () => {
     ['heriz', '300 across, 450 down, 135,000 in all'],
     ['boteh', '640 across, 960 down, 614,400 in all'],
   ] as const)('counts %s as the demo does', (id, text) => {
-    expect(knotsDrawn(id)).toBe(text);
+    expect(knotsDrawn(id, 'en')).toBe(text);
   });
 });

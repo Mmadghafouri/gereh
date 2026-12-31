@@ -1,7 +1,8 @@
 'use client';
 
-import { dyeById, dyes, type DyeId } from '@gereh/shared';
+import { dyeById, dyes, labels, type DyeId } from '@gereh/shared';
 import type { CSSProperties } from 'react';
+import { useLang } from '@/lib/lang';
 import { useDye } from './dye-provider';
 
 interface SwatchesProps {
@@ -22,13 +23,14 @@ function ProvidedSwatches() {
 }
 
 function SwatchRow({ value, onChange }: { value: DyeId; onChange: (dye: DyeId) => void }) {
+  const lang = useLang();
   return (
     <fieldset>
       <legend className="mb-[.35rem] text-soft">
-        Dyed in <span>{dyeById(value).name}</span>
+        {labels[lang].dyedIn} <span>{dyeById(value, lang).name}</span>
       </legend>
-      <div className="-ml-2 flex">
-        {dyes.map((dye) => (
+      <div className="-ms-2 flex">
+        {dyes[lang].map((dye) => (
           <button
             key={dye.id}
             type="button"
