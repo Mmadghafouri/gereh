@@ -60,9 +60,9 @@ test('every inner page switches to the same page in the other language, and back
 }) => {
   for (const path of PAGES) {
     await page.goto(path);
-    await page.getByRole('link', { name: 'فارسی' }).click();
+    await page.getByRole('link', { name: 'فا', exact: true }).click();
     await expect(page).toHaveURL(`/fa${path}`);
-    await page.getByRole('link', { name: 'English' }).click();
+    await page.getByRole('link', { name: 'EN', exact: true }).click();
     await expect(page).toHaveURL(path);
   }
 });
@@ -70,7 +70,7 @@ test('every inner page switches to the same page in the other language, and back
 test('the switch keeps the dye chosen on a carpet page', async ({ page }) => {
   await page.goto('/carpets/heriz');
   await page.getByRole('button', { name: 'turquoise' }).click();
-  await page.getByRole('link', { name: 'فارسی' }).click();
+  await page.getByRole('link', { name: 'فا', exact: true }).click();
   await expect(page).toHaveURL('/fa/carpets/heriz?dye=turquoise');
   await expect(page.getByText('رنگ‌شده با فیروزه‌ای')).toBeVisible();
 });

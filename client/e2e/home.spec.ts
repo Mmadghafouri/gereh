@@ -196,8 +196,8 @@ for (const viewport of WIDTHS) {
 
 test('the home page switches to Persian and back', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'فارسی' }).click();
+  await page.getByRole('link', { name: 'فا', exact: true }).click();
   await expect(page).toHaveURL('/fa');
-  await page.getByRole('link', { name: 'English' }).click();
+  await page.getByRole('link', { name: 'EN', exact: true }).click();
   await expect(page).toHaveURL('/');
 });

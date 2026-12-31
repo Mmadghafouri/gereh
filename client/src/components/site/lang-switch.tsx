@@ -9,7 +9,8 @@ import { cn } from '@/lib/utils';
 
 /**
  * The language switch at the header's end: both languages by their short names, EN | فا. The
- * page's own is underlined; the other links to the same page in that language.
+ * page's own is underlined; the other links to the same page in that language. Each is named by
+ * what it shows, so voice control can say it, with the full name on hover.
  */
 export function LangSwitch({ className }: { className?: string }) {
   const lang = useLang();
@@ -25,7 +26,7 @@ export function LangSwitch({ className }: { className?: string }) {
             </span>
           )}
           {l === lang ? (
-            <span lang={l} aria-current="true" className="link-underline">
+            <span lang={l} aria-current="true" title={langNames[l]} className="link-underline">
               {langCodes[l]}
             </span>
           ) : (
@@ -33,7 +34,7 @@ export function LangSwitch({ className }: { className?: string }) {
               href={pathIn(l, path)}
               lang={l}
               hrefLang={l}
-              aria-label={langNames[l]}
+              title={langNames[l]}
               // 44px to touch: the ::after widens the short name's target on both sides.
               className="link-underline relative text-soft after:absolute after:inset-y-0 after:-inset-x-3 after:content-[''] hover:text-ink"
               // Keep what the address says beyond the page, such as the dye chosen on a carpet page.

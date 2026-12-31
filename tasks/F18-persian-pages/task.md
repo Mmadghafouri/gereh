@@ -37,7 +37,7 @@ The whole site in Persian as well as English. English stays at today's addresses
 
 **The switch**
 
-- Both headers, the home page's and the inner pages', get a language switch at their end: "EN | فا", the page's own language underlined and the other a link to the same page in that language, read out as "English" or "فارسی", with `lang` and `hreflang` on the link. It keeps `?dye=` on a carpet page. On phones it shares the brand's line, so the page links keep a line of their own and the header its height.
+- Both headers, the home page's and the inner pages', get a language switch at their end: "EN | فا", the page's own language underlined and the other a link to the same page in that language, named by what it shows, with the full name ("English", "فارسی") on hover and `lang` and `hreflang` on the link. It keeps `?dye=` on a carpet page. On phones it shares the brand's line, so the page links keep a line of their own and the header its height.
 
 **Metadata**
 
