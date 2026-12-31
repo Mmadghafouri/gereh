@@ -21,7 +21,7 @@ Fictional shoppers. The real readers are people hiring for full-stack and produc
 
 The browser loads pages from Next.js and calls `/api/...` on the same address. Next.js forwards those calls to Express, which alone talks to MongoDB. Request and response shapes are Zod schemas in `shared/`, used by both sides.
 
-In production, Next.js and Express are two Vercel projects on the free plan, and MongoDB is an Atlas M0 cluster. Express runs as one Vercel function, so several copies may run at once and none keeps memory between requests.
+In production, Next.js and Express are two Vercel projects on the free plan, and MongoDB is an Atlas M0 cluster. Express runs as one Vercel function, so several copies may run at once and none keeps memory between requests. Atlas pauses a free cluster after 30 days with no connections, so a Vercel cron job calls `GET /health` every Monday.
 
 ## Not included
 
@@ -49,7 +49,7 @@ All under `/api`. JSON in and out.
 
 `POST /visit-requests` body: `name` (required, up to 80), `email` (required, up to 254), `carpetId`, `dyeId`, `when` (up to 120), `room` (up to 120), `note` (up to 500).
 
-Error codes: `invalid_input` 400, `not_found` 404, `rate_limited` 429, `internal` 500. A malformed body, or one over 10kb, is `invalid_input` (413 for the size). Every error body is `{ "error": { "code", "message" } }`. `GET /health` is the exception: it answers 503 with `{ ok: false }`.
+Error codes: `invalid_input` 400, `not_found` 404, `rate_limited` 429, `internal` 500. A malformed body, or one over 10kb, is `invalid_input` (413 for the size). Every error body is `{ "error": { "code", "message" } }`. `GET /health` is the exception: it answers 503 with `{ ok: false }`. On Vercel, a server that cannot reach the database when it starts answers every path, `GET /health` included, with 503 and the code `internal`, and tries again on the next request.
 
 ## Data
 
