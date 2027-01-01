@@ -3,6 +3,7 @@
 import { carpetById, homePage } from '@gereh/shared';
 import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react';
 import { CarpetCanvas } from '@/components/carpet/carpet-canvas';
+import { useLang } from '@/lib/lang';
 import { startScene, type SceneHandle } from '@/lib/scene';
 import { usePrefersReducedMotion } from '@/lib/use-prefers-reduced-motion';
 import { cn } from '@/lib/utils';
@@ -14,11 +15,11 @@ const SCENES = ['yard', 'room'] as const;
  * A new canvas for a scene. Each build gets its own: a canvas handed to a worker, or one whose
  * WebGL context was given up, can never be drawn on again.
  */
-function sceneCanvas(id: SceneId) {
+function sceneCanvas(id: SceneId, label: string) {
   const canvas = document.createElement('canvas');
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', homePage.scenes[id]);
+  canvas.setAttribute('aria-label', label);
   canvas.className = 'block size-full cursor-grab touch-pan-y active:cursor-grabbing';
   return canvas;
 }
@@ -48,6 +49,7 @@ function whenIdle(fn: () => void) {
  */
 export function HeroScene() {
   const { carpet, dye, view, scene, webgl, reportNoWebgl } = useCarpetChoice();
+  const { scenes } = homePage[useLang()];
   const reduced = usePrefersReducedMotion();
   const hosts = useRef<Partial<Record<SceneId, HTMLDivElement | null>>>({});
   const handles = useRef<Partial<Record<SceneId, SceneHandle>>>({});
@@ -64,7 +66,7 @@ export function HeroScene() {
     handles.current[id] ??= startScene(
       id,
       host,
-      () => sceneCanvas(id),
+      () => sceneCanvas(id, scenes[id]),
       { carpet, dye, view, reduced },
       (error) => {
         console.warn('3D unavailable', error);
@@ -113,12 +115,13 @@ export function HeroScene() {
   if (!webgl) {
     const { knotsAcross } = carpetById(carpet);
     return (
+      // On the right in both languages: the hero's text stays on the left in Persian too.
       <CarpetCanvas
         carpetId={carpet}
         dye={dye}
         knotsAcross={Math.min(knotsAcross, 600)}
         pixelsPerKnot={1}
-        label={homePage.scenes.flat}
+        label={scenes.flat}
         className="absolute top-[10%] right-[8%] -z-2 h-[80%] w-auto max-w-[46%] drop-shadow-[0_20px_20px_rgba(20,20,40,.3)]"
       />
     );

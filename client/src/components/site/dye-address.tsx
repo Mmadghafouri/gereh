@@ -1,10 +1,10 @@
 'use client';
 
 import { DyeId, type CarpetId } from '@gereh/shared';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useLayoutEffect } from 'react';
 import { useDye } from './dye-provider';
+import { LangLink } from './lang-link';
 import { Swatches } from './swatches';
 
 /** The dye named by ?dye=, or the fallback when it is missing or not a dye. */
@@ -45,8 +45,8 @@ export function AddressSwatches() {
 export function VisitLink({ carpetId, label }: { carpetId: CarpetId; label: string }) {
   const { dye } = useDye();
   return (
-    <Link className="link" href={`/visit?carpet=${carpetId}&dye=${dye}`}>
+    <LangLink className="link" href={`/visit?carpet=${carpetId}&dye=${dye}`}>
       {label}
-    </Link>
+    </LangLink>
   );
 }

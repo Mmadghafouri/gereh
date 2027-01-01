@@ -2,13 +2,16 @@
 // and loom code, and saves them into the app:
 //   npm run dev                                              (or any build with dev pages)
 //   npx tsx scripts/make-share-images.mts [base URL]          (in client/, default localhost:3000)
-// Writes public/og/{page}.png at 1200 × 630, and the Toranj in madder as src/app/icon.png
+// Writes public/og/{page}.png and public/og/fa/{page}.png at 1200 × 630, and the Toranj in
+// madder as src/app/icon.png
 // (32 px, the browser tab) and src/app/apple-icon.png (180 px, on the stone color).
 // Run it again after changing a carpet, a page title or a lede.
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Page } from '@playwright/test';
-import { SHARE_IMAGE, shareCardIds } from '../src/lib/share';
+import { langs, type Lang } from '@gereh/shared';
+import { pathIn } from '../src/lib/paths';
+import { SHARE_IMAGE, shareCardIds, shareImagePath } from '../src/lib/share';
 
 const base = process.argv[2] ?? 'http://localhost:3000';
 const client = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
@@ -16,8 +19,8 @@ const client = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: SHARE_IMAGE });
 
-async function openCard(id: string) {
-  await page.goto(`${base}/dev/share/${id}`);
+async function openCard(id: string, lang: Lang = 'en') {
+  await page.goto(`${base}${pathIn(lang, `/dev/share/${id}`)}`);
   // The canvas keeps its blank 300 × 150 until the drawing is put on it.
   await page.waitForFunction(() => {
     const canvas = document.querySelector('[data-drawn] canvas') as HTMLCanvasElement | null;
@@ -52,10 +55,14 @@ function icon(page: Page, size: number, background: string | null) {
   );
 }
 
-for (const id of shareCardIds) {
-  await openCard(id);
-  await page.locator('#share').screenshot({ path: client(`public/og/${id}.png`) });
-  console.log(`public/og/${id}.png`);
+await mkdir(client('public/og/fa'), { recursive: true });
+for (const lang of langs) {
+  for (const id of shareCardIds) {
+    await openCard(id, lang);
+    const file = `public${shareImagePath(id, lang)}`;
+    await page.locator('#share').screenshot({ path: client(file) });
+    console.log(file);
+  }
 }
 
 await openCard('home');

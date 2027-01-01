@@ -37,7 +37,7 @@ function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
 }
 
 const cellClass =
-  'border-t border-line py-[.9rem] pr-6 pl-0 text-left align-top max-sm:block max-sm:border-0 max-sm:py-[.1rem] max-sm:pr-0';
+  'border-t border-line py-[.9rem] ps-0 pe-6 text-start align-top max-sm:block max-sm:border-0 max-sm:py-[.1rem] max-sm:pe-0';
 
 function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
   return (

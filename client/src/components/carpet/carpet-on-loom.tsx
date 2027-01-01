@@ -3,6 +3,7 @@
 import { craftPage } from '@gereh/shared';
 import { useEffect, useRef, useState } from 'react';
 import { Slider } from '@/components/ui/slider';
+import { useLang } from '@/lib/lang';
 import { drawLoom, loom, weaveCarpet, type Drawing } from '@/lib/loom';
 
 /** The Toranj on the loom, woven up to the row the slider is on. */
@@ -10,6 +11,7 @@ export function CarpetOnLoom() {
   const ref = useRef<HTMLCanvasElement>(null);
   const [rug, setRug] = useState<Drawing | null>(null);
   const [row, setRow] = useState(loom.startRow);
+  const t = craftPage[useLang()];
 
   useEffect(() => {
     let current = true;
@@ -24,14 +26,14 @@ export function CarpetOnLoom() {
   }, [rug, row]);
 
   return (
-    <section aria-label={craftPage.weaveLabel} className="max-md:max-w-[440px]">
+    <section aria-label={t.weaveLabel} className="max-md:max-w-[440px]">
       <div className="bg-warp p-4">
         <canvas
           ref={ref}
           width={loom.canvasWidth}
           height={loom.canvasHeight}
           role="img"
-          aria-label={craftPage.loomLabel}
+          aria-label={t.loomLabel}
           className="mx-auto h-auto w-auto max-h-[max(380px,calc(100vh-250px))]"
         />
       </div>
@@ -43,7 +45,7 @@ export function CarpetOnLoom() {
         onValueChange={(value) => {
           if (typeof value === 'number') setRow(value);
         }}
-        label={craftPage.rowCount(row, loom.rows, row * loom.knotsAcross)}
+        label={t.rowCount(row, loom.rows, row * loom.knotsAcross)}
       />
     </section>
   );

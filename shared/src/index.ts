@@ -1,4 +1,5 @@
 export * from './id-lists';
+export * from './lang';
 export * from './ids';
 export * from './dyes';
 export * from './catalog';

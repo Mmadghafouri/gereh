@@ -18,6 +18,8 @@ Read `AGENTS.md` here too. Next.js writes it, and it points to the docs for the 
 
 Carpet pages are generated at build time for the four ids, and any other id is a 404.
 
+Every route also has a Persian copy under `/fa` (F18). Each language has its own root layout: `app/(en)/` for English at the site's own addresses, and `app/fa/` for Persian, which sets `lang="fa"`, `dir="rtl"` and the Vazirmatn font. Page files are thin: each renders a page component from `components/pages/` with its language, so the two trees stay alike. With two root layouts there is no single not-found page for an address that matches nothing, so each language has a catch-all `[...missing]` page that calls `notFound()`.
+
 ## Vercel
 
 The client's Vercel project has `client` as its root directory, so Vercel runs the install there. npm then installs only this workspace's packages and skips the root's dev dependencies (TypeScript, `@types/node`, Vitest), and `next build` fails its type check. `vercel.json` makes the install include the root.
@@ -36,6 +38,7 @@ client/src/
   components/towns/    the towns map
   components/visit/    the visit form
   components/home/     hero, scene, loom section, rail
+  components/pages/    each page's content, in the language its route gives it
   lib/loom/            the carpet drawing code
   lib/scene/           the two Three.js scenes
   lib/api.ts           the only place that calls /api
@@ -43,11 +46,17 @@ client/src/
 
 Text and carpet data come from `@gereh/shared`, never written again in the client.
 
-The home page has its own header, so the inner pages share a layout in the route group `app/(pages)/` and the home page sits outside it.
+The home page has its own header, so the inner pages share a layout in the route group `(pages)/` of each language, and the home page sits outside it.
+
+## Two languages
+
+Text comes from `@gereh/shared` in both languages, side by side: `homePage.en`, `homePage.fa`, and so on, with TypeScript checking that the Persian has the English's shape. Server components take the language as a `lang` prop. Client components read it with `useLang()` from `lib/lang.tsx`, which each root layout sets; it also tells Base UI the direction. Link to pages with `LangLink`, which puts `/fa` in front on Persian pages, and write the English address. `lib/paths.ts` turns an address into either language.
+
+Right to left, use start and end classes (`ms-`, `ps-`, `start-`, `text-start`) for anything that follows the reading direction. Pictures keep left and right: the carpets, the 3D scenes, the towns map (its Persian labels are set right to left inside a left-to-right SVG), the room drawing, and the home page's hero, whose text stays on the left in Persian because the scenes are framed around it. So does the safe-area padding of `wrap`.
 
 ## Scratch pages
 
-Pages made only for checking work go under `app/dev/` and start with `devPagesOnly()` from `lib/dev-pages.ts`, so they never ship: in production they are not found, unless `GEREH_DEV_PAGES=1`, which only `playwright.config.ts` sets for the build the end-to-end tests run against. Keep them: later tasks and tests reuse them.
+Pages made only for checking work go under `app/(en)/dev/` (or `app/fa/dev/` when they need the Persian layout) and start with `devPagesOnly()` from `lib/dev-pages.ts`, so they never ship: in production they are not found, unless `GEREH_DEV_PAGES=1`, which only `playwright.config.ts` sets for the build the end-to-end tests run against. Keep them: later tasks and tests reuse them.
 
 End-to-end tests live in `client/e2e/` and run with `npm run test:e2e -w @gereh/client` against `next build` and `next start` on port 3100, in Chromium only. Timing tests go in `e2e/performance.spec.ts`: its own Playwright project, which runs after every other test, so nothing else competes for the processor while it measures. Tests that open the home page go in `e2e/home.spec.ts` or `e2e/scenes.spec.ts`, which run in their own project, two at a time: the home page draws the 3D scene, and without a graphics card each frame takes about half a second. By default it compares each view with the demo once per width, changing dye at each step; `SCENES_FULL=1` compares every view in every dye.
 
@@ -62,7 +71,7 @@ The 3D scene loads with `next/dynamic` and `ssr: false`, called from inside a cl
 - Tailwind classes only. The demo's design values live once, in the `@theme` block of `src/app/globals.css`: colors (`stone`, `ink`, `soft`, `line`, `warp`, `dye`, `on-dye`), the fonts, and the type sizes `s1` to `s4`.
 - shadcn's own variables point at those values: background stone, foreground ink, primary the dye, muted text soft, border line, radius 0. Restyle shadcn components to match the demo, not the other way around.
 - `--dye` and `--on-dye` are CSS variables on the page, so components color themselves from them instead of taking the dye as a prop.
-- Fonts come from `next/font/google`: Marcellus 400 and Figtree 400, 500, 700.
+- Fonts come from `next/font/google`: Marcellus 400 and Figtree 400, 500, 700 on English pages, and Vazirmatn 400, 500, 700 for everything on Persian pages, which have no Marcellus or Figtree letters. `globals.css` points `--font-display` and `--font-body` at Vazirmatn when `lang` is `fa`.
 - Reduced motion: use Tailwind's `motion-reduce:` for CSS, and `usePrefersReducedMotion()` in code.
 - Tailwind's own colors, fonts, text sizes and breakpoints are switched off, so only the demo's exist. The two breakpoints are the demo's: write its `max-width: 800px` rules as `max-md:` and its `560px` rules as `max-sm:`. The text sizes `s1` to `s4` set the size only and keep the inherited line height, as the demo does; for a one-off size use `text-[…]`, which does the same.
 - Utilities from `globals.css`: `wrap` (page width), `brand`, `link-underline` (underline grows on hover, stays when `aria-current`) and `link` (underline always).
@@ -117,7 +126,7 @@ Touch targets at least 44px, everything usable by keyboard, a visible focus ring
 
 ## Metadata and share images
 
-Every page's title, description and share image come from `pageMetadata()` in `lib/share.ts`: the description is the page's own lede. The share images are files in `public/og/`, one per page, drawn by `scripts/make-share-images.mts` from the scratch page `app/dev/share/[card]` with the site's fonts and loom code. It also draws `app/icon.png` and `app/apple-icon.png`. Run it again (`npx tsx scripts/make-share-images.mts`, with `npm run dev` running) after changing a carpet, a page title or a lede. Full addresses use `SITE_URL` (`lib/site-url.ts`), read when Next.js builds.
+Every page's title, description and share image come from `pageMetadata(page, lang)` in `lib/share.ts`: the description is the page's own lede, and `alternates` names the page's copy in the other language. The share images are files in `public/og/` (English) and `public/og/fa/` (Persian), one per page, drawn by `scripts/make-share-images.mts` from the scratch pages `dev/share/[card]` and `fa/dev/share/[card]` with each language's fonts and the loom code. It also draws `app/icon.png` and `app/apple-icon.png`. Run it again (`npx tsx scripts/make-share-images.mts`, with `npm run dev` running) after changing a carpet, a page title or a lede. Full addresses use `SITE_URL` (`lib/site-url.ts`), read when Next.js builds.
 
 ## Checking a change
 

@@ -3,7 +3,7 @@ import { dyeById, dyeIds, dyes } from './index';
 
 describe('dyes', () => {
   it('lists every dye id once, in order', () => {
-    expect(dyes.map((dye) => dye.id)).toEqual([...dyeIds]);
+    expect(dyes.en.map((dye) => dye.id)).toEqual([...dyeIds]);
   });
 
   it('shows weld as "weld gold", with dark text on its chip', () => {
